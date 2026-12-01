@@ -1,7 +1,7 @@
 {
-  "name": "Lunch Picker",
-  "short_name": "Lunch",
-  "description": "One confident lunch pick near the office, in about 10 seconds.",
+  "name": "Michelunch",
+  "short_name": "Michelunch",
+  "description": "Your own lunch guide: one confident pick near the office in about 10 seconds.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

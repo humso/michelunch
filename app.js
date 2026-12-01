@@ -695,7 +695,7 @@ function wire() {
     const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), ...state }, null, 2)],
       { type: 'application/json' });
     const a = Object.assign(document.createElement('a'), {
-      href: URL.createObjectURL(blob), download: `lunch-picker-backup-${today}.json`,
+      href: URL.createObjectURL(blob), download: `michelunch-backup-${today}.json`,
     });
     a.click();
     URL.revokeObjectURL(a.href);
@@ -722,7 +722,7 @@ function wire() {
   const updateAppNote = () => {
     $('installed-note').hidden = !$('install').hidden || !$('ios-tip').hidden;
     $('installed-note').textContent = standalone
-      ? "You're using Lunch picker from your home screen."
+      ? "You're using Michelunch from your home screen."
       : "Your browser can add this to your home screen from its menu.";
   };
   window.addEventListener('beforeinstallprompt', (e) => {

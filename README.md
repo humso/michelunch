@@ -1,6 +1,6 @@
-# Lunch Picker
+# Michelunch
 
-One confident lunch pick near the office, in about 10 seconds. A static page with no server and no account. Your log stays in your phone's browser. Use **Export backup** to keep a copy.
+Your own lunch guide: one confident pick near the office in about 10 seconds, with stars you earn and a passport of stamps. A static page with no server and no account. Your log stays in your phone's browser. Use **Export backup** to keep a copy.
 
 - `places.json`: the hand-curated places list, with walk times from each office. Edit this to add, fix or remove places.
 - `pick.js`: the pick logic (filters, scoring, seeded daily pick).
