@@ -426,18 +426,27 @@ function renderTodayBanner(visit) {
 }
 
 let showingPassport = false;
+let showingPrefs = false;
 
 function render() {
   today = isoDate(new Date());
   const visit = todaysVisit();
   const going = Boolean(visit && byId(visit.placeId)) && !(day().browsing && isRated(visit));
-  $('passport-view').hidden = !showingPassport;
-  $('passport-box').hidden = showingPassport;
-  $('picks-view').hidden = going || showingPassport;
-  $('going-view').hidden = !going || showingPassport;
-  $('office-field').hidden = going || showingPassport;
+  const page = showingPrefs || showingPassport;
+  $('prefs-view').hidden = !showingPrefs;
+  $('prefs-open').hidden = showingPrefs;
+  $('passport-view').hidden = !showingPassport || showingPrefs;
+  $('passport-box').hidden = page;
+  $('picks-view').hidden = going || page;
+  $('going-view').hidden = !going || page;
+  $('office-field').hidden = going || page;
   renderOffices();
   renderRating();
+  if (showingPrefs) {
+    $('rate').hidden = true;
+    renderStylePicker();
+    return;
+  }
   if (showingPassport) {
     $('rate').hidden = true;
     renderPassportPage();
@@ -552,6 +561,21 @@ function wire() {
     render();
     showTop('pp-title');
   });
+  let prefsReturn = 'pick-name';
+  $('prefs-open').addEventListener('click', () => {
+    prefsReturn = showingPassport ? 'pp-title' : !$('going-view').hidden ? 'g-name' : 'pick-name';
+    showingPrefs = true;
+    announce('');
+    render();
+    showTop('prefs-title');
+  });
+  $('prefs-back').addEventListener('click', () => {
+    showingPrefs = false;
+    announce('');
+    render();
+    showTop(prefsReturn);
+  });
+
   $('passport-back').addEventListener('click', () => {
     showingPassport = false;
     announce('');
@@ -615,10 +639,19 @@ function wire() {
 
   // Add to home screen: Android/Chrome offer a prompt; iOS needs Safari's Share menu.
   let installPrompt;
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  // Preferences > App always says something: an install button, the iOS tip, or a note.
+  const updateAppNote = () => {
+    $('installed-note').hidden = !$('install').hidden || !$('ios-tip').hidden;
+    $('installed-note').textContent = standalone
+      ? "You're using Lunch picker from your home screen."
+      : "Your browser can add this to your home screen from its menu.";
+  };
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     installPrompt = e;
     $('install').hidden = false;
+    updateAppNote();
   });
   $('install').addEventListener('click', async () => {
     if (!installPrompt) return;
@@ -626,9 +659,10 @@ function wire() {
     await installPrompt.userChoice;
     installPrompt = null;
     $('install').hidden = true;
+    updateAppNote();
   });
-  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   $('ios-tip').hidden = standalone || !/iPhone|iPad|iPod/.test(navigator.userAgent);
+  updateAppNote();
 
   // A phone tab left open overnight should show the new day's pick.
   document.addEventListener('visibilitychange', () => {

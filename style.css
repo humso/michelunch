@@ -427,9 +427,32 @@ main, #app, .view { display: grid; gap: 18px; }
 .btn.small { min-height: 44px; padding: 6px 16px; font-size: 1rem; flex: none; }
 
 footer { margin-top: 30px; display: grid; gap: 4px; }
-.style-pick { display: grid; gap: 8px; margin-bottom: 10px; }
-.style-pick .small { margin-bottom: 0; }
 .style-options { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Header row with the Preferences button */
+.top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  padding: 0;
+  background: var(--surface);
+  color: var(--text);
+  border: var(--line) solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 0 var(--lift) 0 var(--ink);
+  cursor: pointer;
+  transition: transform 70ms ease-out, box-shadow 70ms ease-out;
+}
+.icon-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+:root[data-theme="player"] .icon-btn:active { transform: scale(0.94); box-shadow: none; }
+
+/* Preferences page */
+.pref { display: grid; gap: 10px; }
+.pref h3 { margin: 0; font-size: 1.0625rem; font-weight: 800; }
 
 @media (prefers-reduced-motion: reduce) {
   .btn, .alts button { transition: none; }
