@@ -1,9 +1,8 @@
 # Michelunch — PRD
 
-Status: **Live (v0.9)** · updated 1 Dec 2026 · formerly *Lunch Picker*, renamed in v0.9
-Live: https://humso.github.io/michelunch/ · Repo: github.com/humso/michelunch (public; renamed from lunch-picker in v0.9, the old address no longer works)
+Status: **Live (v0.9)** · updated 1 Dec 2026
+Live: https://humso.github.io/michelunch/ · Product page: https://humso.github.io/michelunch/about/ · Repo: github.com/humso/michelunch (public)
 This PRD and the places research live in the repo under `docs/` (`2026-12-01-michelunch-prd.md`, `2026-12-01-places-research.md`). They were kept out of the repo earlier while they named the employer; that name has since been removed.
-Showcase website: a one-page site featuring the app with real screens (a private Claude artifact, shared only by the owner): https://claude.ai/artifact/H6qGsfRs4L5cBpFHyZ1PSo
 
 ## 1. User, situation, problem
 - **User:** one person (you) working in the City of London, usually at 33 Old Broad Street, sometimes at 10 or 25 Gresham Street.
@@ -95,7 +94,7 @@ Cuisine sticker, name, stars, **price** and **walk time** chips, address, typica
 
 ### Tech
 - Static site on GitHub Pages from `main` of `humso/michelunch`, no server, no account, no build step. Files: `index.html`, `style.css`, `app.js`, `pick.js` (pick rules), `faces.js` (mascot), `places.json`, `sw.js`, `manifest.webmanifest`, `icons/`, `themes/`, `tests/`, `docs/`.
-- Saved data uses the storage keys `lunch-picker:v1` (your log) and `lunch-picker:demo` (sample data); they kept their original names so data survived the rename.
+- Saved data uses two browser storage keys: one for your log and one for the sample data used by `?demo=1`.
 - Installable web app (manifest, icons) and **offline**: the service worker fetches fresh files when online (3 s timeout) and falls back to the cached copy offline.
 - **Content Security Policy:** only the app's own files, Google Fonts and Open-Meteo.
 - `?demo=1` loads sample lunches kept separate from your real log (always shows the rain chip); `?theme=<name>` previews a style without saving it.
@@ -156,7 +155,7 @@ The app records picks, "Going here" taps, ratings and shares, so most of this ca
 | v0.6 | Steamy bowl logo (then simplified for small sizes) · bowl mascot with expressions |
 | v0.7 | Preferences page behind a gear · Hold to reset my data (5 s) |
 | v0.8 | Passport on its own page, opened from a header stamp counter · "+1 stamp! See your passport" after rating · passport empty state · verdict stamps on each place |
-| v0.9 | Renamed **Michelunch** (wordmark, page title, home-screen name, manifest, backup file name) · repo renamed to `humso/michelunch`, so the app moved to **humso.github.io/michelunch** (the old `/lunch-picker/` address now returns 404; GitHub forwards the old repo link) · saved lunches carry over because storage is per site (`humso.github.io`) and the storage keys are unchanged · a home-screen shortcut saved from the old address must be re-added · showcase website published · docs moved into the repo |
+| v0.9 | **Michelunch** name and wordmark across the app (page title, home-screen name, manifest, backup file name) · live at **humso.github.io/michelunch** · product page at **/about/**, linked from Preferences · docs in the repo |
 
 ## 10. Left to the builder
 File layout, scoring weights, wording of the screens, visual details within the accessibility rules.
