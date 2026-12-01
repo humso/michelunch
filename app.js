@@ -353,16 +353,12 @@ function renderPassportPage() {
     section.hidden = !rows.length;
     section.querySelector('ul').replaceChildren(...rows.map(({ p, st, last, count, unrated }) => {
       const name = el('span', { className: 'name', textContent: p.name });
-      const stars = starNodes(p.id, { long: false });
-      if (stars.length) name.append(el('span', { className: 'stars-inline' }, ...stars));
       const chip = el('span', { className: 'chip-cuisine', textContent: p.cuisine });
       chip.dataset.cuisine = p.cuisine;
       const sub = el('span', { className: 'sub' }, chip,
         el('span', { textContent: count === 1 ? '1 visit' : `${count} visits` }),
         el('span', { textContent: `Last ${shortDate(last)}` }));
-      if (st.review && !st.stars) sub.append(el('span', { className: 'flag', textContent: 'Under review' }));
-      if (unrated) sub.append(el('span', { className: 'flag', textContent: 'Not rated yet' }));
-      const row = el('li', { className: 'place-row' }, name, sub);
+      const row = el('li', { className: 'place-row' }, name, sub, stampFor(p, st, unrated));
       if (st.banned) {
         const undo = el('button', { type: 'button', className: 'link', textContent: 'Undo never again' });
         undo.addEventListener('click', () => unban(p));
@@ -371,6 +367,32 @@ function renderPassportPage() {
       return row;
     }));
   }
+}
+
+// The passport stamp: your verdict on a place, like an ink stamp in a passport.
+const STAMPS = {
+  star: (n) => ({ cls: 'gold', glyph: '★'.repeat(n), word: ['', 'Again', 'Regular', 'Best'][n], say: `${n} ${n === 1 ? 'star' : 'stars'}, ${STAR_NAMES[n]}` }),
+  good: { cls: 'green', glyph: '✓', word: 'Good', say: 'Rated good' },
+  review: { cls: 'amber', glyph: '?', word: 'Review', say: 'Under review' },
+  never: { cls: 'red', glyph: '✗', word: 'Never', say: 'Never again' },
+  rate: { cls: 'ghost', glyph: '…', word: 'Rate me', say: 'Not rated yet' },
+  tried: { cls: 'grey', glyph: '•', word: 'Tried', say: 'Tried, not rated' },
+};
+function stampFor(place, st, unrated) {
+  const kind = st.banned ? STAMPS.never
+    : st.review ? STAMPS.review
+      : st.stars ? STAMPS.star(st.stars)
+        : unrated ? STAMPS.rate
+          : st.points > 0 ? STAMPS.good : STAMPS.tried;
+  const stamp = el('span', { className: `stamp ${kind.cls}` },
+    el('span', { className: 'stamp-glyph', ariaHidden: 'true', textContent: kind.glyph }),
+    el('span', { className: 'stamp-word', ariaHidden: 'true', textContent: kind.word }),
+    el('span', { className: 'visually-hidden', textContent: `Your verdict: ${kind.say}.` }));
+  // Each place gets its own small, fixed tilt, like a real stamp.
+  let h = 0;
+  for (const c of place.id) h = (h * 31 + c.charCodeAt(0)) % 997;
+  stamp.style.setProperty('--tilt', `${(h % 17) - 8}deg`);
+  return stamp;
 }
 
 // Removes the "no" that banned a place (marks it skipped), e.g. after a mis-tap.

@@ -32,3 +32,9 @@
 .stars { background: var(--ink); }
 .status { background: var(--surface); }
 .link { color: #ff9fd0; }
+
+/* Always-dark: use the light-on-dark stamp inks */
+.stamp.gold { --stamp: #ffcf5a; }
+.stamp.green { --stamp: #7be39a; }
+.stamp.amber { --stamp: #ffb44d; }
+.stamp.red { --stamp: #ff8a80; }
