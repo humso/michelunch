@@ -167,11 +167,9 @@ export function pickSet(places, ctx, seedKey, avoidIds = []) {
   return { pick: out[0] || null, alts: out.slice(1), canteen };
 }
 
-// The visit to ask "Was it good?" about: the latest unrated one,
-// from an earlier day, or from today after 2pm.
+// The visit the top card asks "Was it good?" about: the latest unrated one
+// from an earlier day. Today's visit is rated on the Going screen instead.
 export function pendingRating(visits, now) {
-  const latest = [...visits].reverse().find((v) => v.rating == null);
-  if (!latest) return null;
-  if (latest.date < isoDate(now) || now.getHours() >= 14) return latest;
-  return null;
+  const today = isoDate(now);
+  return [...visits].reverse().find((v) => v.rating == null && v.date < today) ?? null;
 }

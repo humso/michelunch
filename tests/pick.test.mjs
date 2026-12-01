@@ -149,10 +149,12 @@ test('passport counts places, cuisines, starred and never-again (not the canteen
   assert.deepEqual(passport(places, visits), { places: 2, cuisines: 1, starred: 1, neverAgain: 1 });
 });
 
-test('asks for a rating about earlier days, or today after 2pm', () => {
+test('the top card only asks about earlier days (today is rated on the Going screen)', () => {
   const visits = [{ placeId: 'a', date: '2026-12-01', rating: null }];
   assert.equal(pendingRating(visits, new Date(2026, 11, 1, 12, 30)), null);
-  assert.equal(pendingRating(visits, new Date(2026, 11, 1, 15, 0)).placeId, 'a');
+  assert.equal(pendingRating(visits, new Date(2026, 11, 1, 15, 0)), null);
   assert.equal(pendingRating(visits, new Date(2026, 11, 2, 9, 0)).placeId, 'a');
   assert.equal(pendingRating([{ ...visits[0], rating: 'yes' }], new Date(2026, 11, 2)), null);
+  const both = [...visits, { placeId: 'b', date: '2026-12-02', rating: null }];
+  assert.equal(pendingRating(both, new Date(2026, 11, 2, 13, 0)).placeId, 'a');
 });

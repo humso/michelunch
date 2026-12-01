@@ -1,5 +1,5 @@
 // Offline support. Files refresh in the background; bump VERSION to also clear old caches.
-const VERSION = 'lunch-picker-v0.2.1';
+const VERSION = 'lunch-picker-v0.3.0';
 const SHELL = [
   './', 'index.html', 'style.css', 'app.js', 'pick.js', 'places.json',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/apple-touch-icon.png',

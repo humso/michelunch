@@ -20,7 +20,7 @@
 
   <header class="top">
     <h1>Lunch picker</h1>
-    <fieldset class="offices">
+    <fieldset class="offices" id="office-field">
       <legend>I'm at</legend>
       <div class="seg" id="offices"></div>
     </fieldset>
@@ -42,10 +42,9 @@
     <p id="status" class="status" role="status"></p>
 
     <div id="app" hidden>
-      <label class="toggle">
-        <input type="checkbox" id="raining">
-        <span>It's raining</span>
-      </label>
+    <!-- Picks screen -->
+    <div id="picks-view" class="view">
+      <p id="rain-info" class="rain-info" hidden></p>
 
       <section class="card pick" aria-labelledby="pick-name">
         <p class="eyebrow" id="pick-eyebrow">Today's pick</p>
@@ -57,14 +56,10 @@
           <p class="dishes" id="pick-dishes"></p>
         </div>
         <div class="row">
-          <button type="button" id="going" class="btn primary" aria-pressed="false">Going here</button>
+          <button type="button" id="going" class="btn primary">Going here</button>
           <a id="directions" class="btn" target="_blank" rel="noopener">Directions<span class="visually-hidden"> (opens Google Maps)</span></a>
           <button type="button" id="share" class="btn">Share</button>
         </div>
-        <p id="going-note" class="hint" hidden>
-          Enjoy. I'll ask how it was next time.
-          <button type="button" id="undo" class="link">Undo</button>
-        </p>
       </section>
 
       <section class="also" aria-labelledby="also-h">
@@ -73,6 +68,40 @@
       </section>
 
       <button type="button" id="another" class="btn wide">Another pick</button>
+    </div>
+
+    <!-- Going screen: shown once you've chosen today's place -->
+    <div id="going-view" class="view" hidden>
+      <section class="card pick" aria-labelledby="g-name">
+        <p class="eyebrow">Today's lunch</p>
+        <h2 id="g-name" tabindex="-1"></h2>
+        <p class="stars" id="g-stars" hidden></p>
+        <p class="meta" id="g-meta"></p>
+        <p class="meta" id="g-where"></p>
+        <p class="dishes" id="g-dishes"></p>
+        <div class="row">
+          <a id="g-directions" class="btn primary" target="_blank" rel="noopener">Directions<span class="visually-hidden"> (opens Google Maps)</span></a>
+          <button type="button" id="g-share" class="btn">Share</button>
+        </div>
+      </section>
+
+      <section class="card rate" aria-labelledby="g-rate-q">
+        <h2 id="g-rate-q">Back from lunch? How was it?</h2>
+        <div class="row" id="g-rate-buttons">
+          <button type="button" id="g-yes" class="btn">Yes, good</button>
+          <button type="button" id="g-no" class="btn">No, never again</button>
+        </div>
+        <p id="g-rated" hidden>
+          <span id="g-rated-text"></span>
+          <button type="button" id="g-change" class="link">Change</button>
+        </p>
+      </section>
+
+      <div class="undo">
+        <button type="button" id="g-undo" class="btn wide">Undo: pick somewhere else</button>
+        <p class="hint">Takes you back to today's picks.</p>
+      </div>
+    </div>
 
       <section class="passport" aria-labelledby="passport-h">
         <h2 id="passport-h" class="small">Lunch passport</h2>

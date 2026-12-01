@@ -102,7 +102,18 @@ h1, h2, p { margin: 0; }
 }
 .seg input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 2px; }
 
-main, #app { display: grid; gap: 16px; }
+main, #app, .view { display: grid; gap: 16px; }
+.undo { display: grid; gap: 6px; }
+.rain-info { color: var(--muted); font-size: 0.9375rem; }
+.rain-info.wet {
+  color: var(--text);
+  font-weight: 600;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+#g-rated { font-weight: 600; }
 
 /* Cards */
 .card {
@@ -178,16 +189,6 @@ main, #app { display: grid; gap: 16px; }
 .status:empty { display: none; }
 .status { font-weight: 600; }
 
-/* Raining toggle */
-.toggle {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 48px;
-  cursor: pointer;
-  font-weight: 600;
-}
-.toggle input { width: 26px; height: 26px; accent-color: var(--accent); margin: 0; }
 
 /* Alternatives */
 .also h2.small { font-size: 0.875rem; color: var(--muted); font-weight: 600; margin-bottom: 6px; }

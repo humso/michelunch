@@ -52,10 +52,72 @@ function newRound(set) {
   save();
 }
 
+// ---- Weather ----
+// Open-Meteo (free, no key). Rain now or in the next hour favours short walks.
+// It's shown as information only; there is nothing to set.
+const WEATHER_TTL = 30 * 60 * 1000;
+
+async function fetchRain(officeId) {
+  const o = data.offices.find((x) => x.id === officeId);
+  const url = `https://api.open-meteo.com/v1/forecast?latitude=${o.lat}&longitude=${o.lon}`
+    + '&current=precipitation&hourly=precipitation&forecast_days=1&timezone=Europe%2FLondon';
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 4000);
+  try {
+    const w = await (await fetch(url, { signal: ctrl.signal })).json();
+    const hour = new Date().getHours();
+    const soon = (w.hourly?.precipitation ?? []).slice(hour, hour + 2);
+    const now = w.current?.precipitation ?? 0;
+    return { raining: now > 0 || soon.some((mm) => mm >= 0.2), at: Date.now() };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function updateWeather({ wait = false } = {}) {
+  const d = day();
+  if (d.weather && Date.now() - d.weather.at < WEATHER_TTL) return;
+  const job = fetchRain(state.office).then((w) => {
+    const dd = day();
+    dd.weather = w;
+    if (dd.raining !== w.raining) {
+      dd.raining = w.raining;
+      log('raining', { on: w.raining });
+    }
+    save();
+    if (data) render();
+  }).catch(() => { /* offline: keep the toggle as it is */ });
+  if (wait) await Promise.race([job, new Promise((r) => setTimeout(r, 1500))]);
+}
+
+function renderRain() {
+  const w = day().weather;
+  const el = $('rain-info');
+  el.hidden = !w;
+  if (!w) return;
+  el.classList.toggle('wet', w.raining);
+  el.textContent = w.raining
+    ? 'Rain near the office now or in the next hour, so picks favour places 5 min or closer.'
+    : 'Dry near the office for the next hour.';
+}
+
 // ---- Rendering ----
-function walkText(p) {
+function walkText(p, office = state.office) {
   if (p.canteen) return 'In the office';
-  return `${walkFrom(p, state.office)} min walk`;
+  return `${walkFrom(p, office)} min walk`;
+}
+
+// Fills the shared place details on either screen (prefix "pick" or "g").
+function fillPlace(prefix, place, office) {
+  $(`${prefix}-name`).textContent = place.name;
+  const stars = starNodes(place.id);
+  $(`${prefix}-stars`).replaceChildren(...stars);
+  $(`${prefix}-stars`).hidden = !stars.length;
+  $(`${prefix}-meta`).textContent = `${place.cuisine} · about £${place.price}`;
+  $(`${prefix}-where`).textContent = place.canteen
+    ? 'In the office'
+    : `${place.address} · ${walkText(place, office)} from ${officeName(office)}`;
+  $(`${prefix}-dishes`).textContent = place.dishes?.length ? place.dishes.join(', ') : '';
 }
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -127,25 +189,10 @@ function renderPick() {
     $('directions').hidden = true;
     $('share').hidden = true;
   } else {
-    const visit = todaysVisit();
-    const goingHere = visit?.placeId === place.id;
-    $('pick-eyebrow').textContent = goingHere
-      ? "You're going here today"
-      : place.id === round[0] ? "Today's pick" : 'Alternative';
-    $('pick-name').textContent = place.name;
-    const stars = starNodes(place.id);
-    $('pick-stars').replaceChildren(...stars);
-    $('pick-stars').hidden = !stars.length;
+    $('pick-eyebrow').textContent = place.id === round[0] ? "Today's pick" : 'Alternative';
+    fillPlace('pick', place, state.office);
     $('share').hidden = false;
-    $('pick-meta').textContent = `${place.cuisine} · about £${place.price}`;
-    $('pick-where').textContent = place.canteen
-      ? 'In the office'
-      : `${place.address} · ${walkText(place)} from ${officeName(state.office)}`;
-    $('pick-dishes').textContent = place.dishes?.length ? place.dishes.join(', ') : '';
     $('going').hidden = false;
-    $('going').textContent = goingHere ? 'Going here ✓' : 'Going here';
-    $('going').setAttribute('aria-pressed', String(goingHere));
-    $('going-note').hidden = !goingHere;
     $('directions').hidden = !place.mapsUrl;
     if (place.mapsUrl) $('directions').href = place.mapsUrl;
   }
@@ -188,13 +235,48 @@ function renderPassport() {
     : 'Starts with your first "Going here".';
 }
 
+function renderGoing(visit) {
+  const place = byId(visit.placeId);
+  fillPlace('g', place, visit.office);
+  $('g-directions').hidden = !place.mapsUrl;
+  if (place.mapsUrl) $('g-directions').href = place.mapsUrl;
+  $('g-share').classList.toggle('primary', !place.mapsUrl);
+
+  const rated = visit.rating === 'yes' || visit.rating === 'no';
+  $('g-rate-buttons').hidden = rated;
+  $('g-rated').hidden = !rated;
+  if (rated) {
+    const st = placeStats(place.id, state.visits);
+    $('g-rated-text').textContent = visit.rating === 'yes' ? 'You said: good.'
+      : st.banned ? 'You said: not good. It won\'t be suggested again.' : 'You said: not good this time.';
+  } else {
+    // A "no" only bans an unstarred place; a starred one goes Under review instead.
+    $('g-no').textContent = placeStats(place.id, state.visits).stars ? 'No, not this time' : 'No, never again';
+  }
+}
+
 function render() {
   today = isoDate(new Date());
+  const visit = todaysVisit();
+  const going = Boolean(visit && byId(visit.placeId));
+  $('picks-view').hidden = going;
+  $('going-view').hidden = !going;
+  $('office-field').hidden = going;
   renderOffices();
   renderRating();
-  $('raining').checked = day().raining;
-  renderPick();
+  if (going) {
+    renderGoing(visit);
+  } else {
+    renderRain();
+    renderPick();
+  }
   renderPassport();
+}
+
+// After switching screens, move focus (and the screen reader) to the new heading.
+function showTop(id) {
+  window.scrollTo(0, 0);
+  $(id).focus();
 }
 
 function announce(msg) {
@@ -202,17 +284,22 @@ function announce(msg) {
 }
 
 // ---- Actions ----
+// Top card: rates the latest unrated earlier day, and quietly skips any older ones.
 function rate(rating) {
   const pending = pendingRating(state.visits, new Date());
   if (!pending) return;
-  for (const v of state.visits) if (v.rating == null && v !== pending) v.rating = 'skipped';
-  const before = placeStats(pending.placeId, state.visits);
-  pending.rating = rating;
-  pending.ratedAt = new Date().toISOString();
-  const after = placeStats(pending.placeId, state.visits);
-  log('rate', { placeId: pending.placeId, rating, stars: after.stars, review: after.review });
+  for (const v of state.visits) if (v.rating == null && v.date < pending.date) v.rating = 'skipped';
+  rateVisit(pending, rating);
+}
+
+function rateVisit(visit, rating) {
+  const before = placeStats(visit.placeId, state.visits);
+  visit.rating = rating;
+  visit.ratedAt = new Date().toISOString();
+  const after = placeStats(visit.placeId, state.visits);
+  log('rate', { placeId: visit.placeId, rating, visitDate: visit.date, stars: after.stars, review: after.review });
   save();
-  announce(ratingMessage(byId(pending.placeId)?.name ?? 'That place', rating, before, after));
+  announce(ratingMessage(byId(visit.placeId)?.name ?? 'That place', rating, before, after));
   render();
 }
 
@@ -230,10 +317,9 @@ function ratingMessage(name, rating, before, after) {
   return `Noted: ${name} was good. ${after.points % 2 ? 'One more "yes" for a star.' : ''}`.trim();
 }
 
-async function share() {
-  const place = byId(currentSet().shown);
+async function share(place, office = state.office) {
   if (!place) return;
-  const where = place.canteen ? 'in the canteen' : `${walkText(place)} from ${officeName(state.office)}`;
+  const where = place.canteen ? 'in the canteen' : `${walkText(place, office)} from ${officeName(office)}`;
   const text = `Lunch? ${place.name} (${place.cuisine}, about £${place.price}), ${where}.`;
   const payload = place.mapsUrl ? { title: 'Lunch', text, url: place.mapsUrl } : { title: 'Lunch', text };
   log('share', { placeId: place.id });
@@ -255,30 +341,42 @@ function wire() {
   $('rate-no').addEventListener('click', () => rate('no'));
   $('rate-skip').addEventListener('click', () => rate('skipped'));
 
-  $('raining').addEventListener('change', (e) => {
-    day().raining = e.target.checked;
-    log('raining', { on: e.target.checked });
-    save();
-    render();
-  });
-
   $('going').addEventListener('click', () => {
     const id = currentSet().shown;
-    if (todaysVisit()?.placeId === id) return;
     state.visits = state.visits.filter((v) => v.date !== today);
     state.visits.push({ placeId: id, date: today, office: state.office, rating: null });
     log('going', { placeId: id });
     save();
+    announce('');
     render();
+    showTop('g-name');
   });
 
-  $('undo').addEventListener('click', () => {
+  $('g-undo').addEventListener('click', () => {
     const v = todaysVisit();
     state.visits = state.visits.filter((x) => x.date !== today);
     log('undo-going', { placeId: v?.placeId });
     save();
+    announce('');
     render();
-    $('going').focus();
+    showTop('pick-name');
+  });
+
+  $('g-yes').addEventListener('click', () => rateVisit(todaysVisit(), 'yes'));
+  $('g-no').addEventListener('click', () => rateVisit(todaysVisit(), 'no'));
+  $('g-change').addEventListener('click', () => {
+    const v = todaysVisit();
+    v.rating = null;
+    delete v.ratedAt;
+    log('rate-change', { placeId: v.placeId });
+    save();
+    announce('');
+    render();
+    $('g-yes').focus();
+  });
+  $('g-share').addEventListener('click', () => {
+    const v = todaysVisit();
+    share(byId(v.placeId), v.office);
   });
 
   $('another').addEventListener('click', () => {
@@ -298,7 +396,7 @@ function wire() {
     URL.revokeObjectURL(a.href);
   });
 
-  $('share').addEventListener('click', share);
+  $('share').addEventListener('click', () => share(byId(currentSet().shown)));
 
   // Add to home screen: Android/Chrome offer a prompt; iOS needs Safari's Share menu.
   let installPrompt;
@@ -319,7 +417,9 @@ function wire() {
 
   // A phone tab left open overnight should show the new day's pick.
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && isoDate(new Date()) !== today) render();
+    if (document.hidden) return;
+    if (isoDate(new Date()) !== today) render();
+    updateWeather();
   });
 }
 
@@ -337,6 +437,8 @@ async function start() {
   $('checked').textContent = new Date(`${data.places.map((p) => p.lastChecked).sort()[0]}T12:00`)
     .toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   wire();
+  // Wait briefly for the forecast so today's pick doesn't change a second after opening.
+  await updateWeather({ wait: true });
   render();
   $('loading').hidden = true;
   $('app').hidden = false;
