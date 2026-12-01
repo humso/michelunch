@@ -454,6 +454,26 @@ footer { margin-top: 30px; display: grid; gap: 4px; }
 .pref { display: grid; gap: 10px; }
 .pref h3 { margin: 0; font-size: 1.0625rem; font-weight: 800; }
 
+/* Hold-to-confirm button: fills up while held, cancels on release */
+.hold {
+  position: relative;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+.hold-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--red);
+  opacity: 0.28;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.hold-label { position: relative; }
+.btn.danger { color: var(--red-text); }
+
 @media (prefers-reduced-motion: reduce) {
   .btn, .alts button { transition: none; }
   .pick-body.pop { animation: none; }

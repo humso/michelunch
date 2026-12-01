@@ -427,6 +427,7 @@ function renderTodayBanner(visit) {
 
 let showingPassport = false;
 let showingPrefs = false;
+let prefsReturn = 'pick-name'; // where Back from Preferences goes
 
 function render() {
   today = isoDate(new Date());
@@ -525,6 +526,41 @@ async function share(place, office = state.office) {
   }
 }
 
+// A button that only fires after being held for `ms`; letting go early cancels it.
+function holdToConfirm(btn, ms, onDone) {
+  const fill = btn.querySelector('.hold-fill');
+  const label = btn.querySelector('.hold-label');
+  const idleText = label.textContent;
+  let start = 0;
+  let frame = 0;
+  const stop = () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    fill.style.transform = 'scaleX(0)';
+    label.textContent = idleText;
+  };
+  const tick = (now) => {
+    const progress = Math.min(1, (now - start) / ms);
+    fill.style.transform = `scaleX(${progress})`;
+    label.textContent = `Keep holding… ${Math.max(1, Math.ceil((ms - (now - start)) / 1000))}`;
+    if (progress < 1) { frame = requestAnimationFrame(tick); return; }
+    stop();
+    onDone();
+  };
+  const begin = () => {
+    if (frame) return;
+    start = performance.now();
+    frame = requestAnimationFrame(tick);
+  };
+  btn.addEventListener('pointerdown', (e) => { btn.setPointerCapture?.(e.pointerId); begin(); });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur']) btn.addEventListener(type, stop);
+  btn.addEventListener('keydown', (e) => {
+    if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); begin(); }
+  });
+  btn.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') stop(); });
+  btn.addEventListener('contextmenu', (e) => e.preventDefault()); // long-press menus on phones
+}
+
 function wire() {
   $('rate-yes').addEventListener('click', () => rate('yes'));
   $('rate-no').addEventListener('click', () => rate('no'));
@@ -561,7 +597,6 @@ function wire() {
     render();
     showTop('pp-title');
   });
-  let prefsReturn = 'pick-name';
   $('prefs-open').addEventListener('click', () => {
     prefsReturn = showingPassport ? 'pp-title' : !$('going-view').hidden ? 'g-name' : 'pick-name';
     showingPrefs = true;
@@ -636,6 +671,18 @@ function wire() {
   });
 
   $('share').addEventListener('click', () => share(byId(currentSet().shown)));
+
+  // Reset my data: press and hold for 5 seconds (mouse, touch, or Space/Enter).
+  holdToConfirm($('reset'), 5000, () => {
+    state.visits = [];
+    state.events = [];
+    state.days = {};
+    showingPassport = false; // nothing left to show there
+    prefsReturn = 'pick-name';
+    save();
+    announce('Your lunch data was reset.');
+    render();
+  });
 
   // Add to home screen: Android/Chrome offer a prompt; iOS needs Safari's Share menu.
   let installPrompt;
