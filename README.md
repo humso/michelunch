@@ -6,7 +6,6 @@ One confident lunch pick near the office, in about 10 seconds. A static page wit
 - `pick.js`: the pick logic (filters, scoring, seeded daily pick).
 - `app.js`, `index.html`, `style.css`: the page.
 - `sw.js`, `manifest.webmanifest`, `icons/`: add to home screen and offline support.
-- `docs/`: PRD and places research.
 
 Live: https://humso.github.io/lunch-picker/  
 Run locally: `python3 -m http.server 4321`, then open http://localhost:4321  
