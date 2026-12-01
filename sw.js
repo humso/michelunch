@@ -1,12 +1,19 @@
-// Offline support. Files refresh in the background; bump VERSION to also clear old caches.
-const VERSION = 'lunch-picker-v0.3.0';
+// Offline support. Online, every file comes fresh from the network, so the page and
+// its scripts always match. Offline (or on a very slow connection), the last copy
+// saved in the cache is used instead.
+const VERSION = 'lunch-picker-v0.3.1';
 const SHELL = [
   './', 'index.html', 'style.css', 'app.js', 'pick.js', 'places.json',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/apple-touch-icon.png',
 ];
+const NETWORK_TIMEOUT = 3000;
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(VERSION)
+      .then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' }))))
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener('activate', (e) => {
@@ -21,36 +28,18 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
 
-  // Places list: try the network first so fixes arrive, fall back to the cached copy.
-  if (url.pathname.endsWith('/places.json')) {
-    e.respondWith(
-      fetch(e.request)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(VERSION).then((c) => c.put(e.request, copy));
-          return res;
-        })
-        .catch(() => caches.match(e.request, { ignoreSearch: true })),
-    );
-    return;
-  }
-
-  // Everything else: answer from the cache straight away, refresh the cache in the
-  // background, so the next open gets any update.
-  e.respondWith(
-    caches.open(VERSION).then(async (cache) => {
-      const hit = await cache.match(e.request, { ignoreSearch: true });
-      const update = fetch(e.request)
-        .then((res) => {
-          if (res.ok) cache.put(e.request, res.clone());
-          return res;
-        })
-        .catch(() => hit);
-      if (hit) {
-        e.waitUntil(update);
-        return hit;
-      }
-      return update;
-    }),
-  );
+  e.respondWith((async () => {
+    const cache = await caches.open(VERSION);
+    const network = fetch(e.request, { cache: 'no-cache' }).then((res) => {
+      if (res.ok) cache.put(e.request, res.clone());
+      return res;
+    });
+    const timeout = new Promise((resolve) => setTimeout(resolve, NETWORK_TIMEOUT));
+    try {
+      const res = await Promise.race([network, timeout]);
+      if (res) return res;
+    } catch { /* offline */ }
+    const hit = await cache.match(e.request, { ignoreSearch: true });
+    return hit || network;
+  })());
 });
