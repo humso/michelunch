@@ -372,6 +372,22 @@ main, #app, .view { display: grid; gap: 18px; }
 
 .undo { display: grid; gap: 6px; }
 
+/* "Today: Kêu City ✓ good  [Open]" banner on the picks screen after rating */
+.today {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 8px 8px 16px;
+  background: var(--soft-yellow);
+  border: var(--line) solid var(--ink);
+  border-radius: 20px;
+  box-shadow: 0 4px 0 var(--ink);
+  font-weight: 700;
+}
+#today-rating { white-space: nowrap; }
+.btn.small { min-height: 44px; padding: 6px 16px; font-size: 1rem; flex: none; }
+
 footer { margin-top: 30px; display: grid; gap: 4px; }
 
 @media (prefers-reduced-motion: reduce) {

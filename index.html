@@ -48,6 +48,11 @@
     <div id="app" hidden>
     <!-- Picks screen -->
     <div id="picks-view" class="view">
+      <div id="today-banner" class="today" hidden>
+        <p>Today: <b id="today-name"></b> <span id="today-rating"></span></p>
+        <button type="button" id="today-open" class="btn small">Open</button>
+      </div>
+
       <p id="rain-info" class="rain-chip" hidden>
         <svg class="cloud" viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
           <path d="M10 23h16.5a5.5 5.5 0 0 0 .4-11A8 8 0 0 0 11.6 10.4 6.4 6.4 0 0 0 10 23z"
@@ -123,10 +128,11 @@
         </p>
       </section>
 
-      <div class="undo">
+      <div class="undo" id="g-undo-box">
         <button type="button" id="g-undo" class="btn wide">Undo: pick somewhere else</button>
         <p class="hint">Takes you back to today's picks.</p>
       </div>
+      <button type="button" id="g-back" class="btn wide" hidden>Back to picks</button>
     </div>
 
       <section class="passport" aria-labelledby="passport-h">

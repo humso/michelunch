@@ -276,12 +276,30 @@ function renderGoing(visit) {
     // A "no" only bans an unstarred place; a starred one goes Under review instead.
     $('g-no').textContent = placeStats(place.id, state.visits).stars ? 'No, not this time' : 'No, never again';
   }
+  // Before rating you can cancel the choice; after rating you just leave, keeping it.
+  $('g-undo-box').hidden = rated;
+  $('g-back').hidden = !rated;
+}
+
+const isRated = (v) => v?.rating === 'yes' || v?.rating === 'no';
+
+// Picks screen after "Back to picks": a banner to reopen today's lunch.
+function renderTodayBanner(visit) {
+  const show = Boolean(visit && byId(visit.placeId));
+  $('today-banner').hidden = !show;
+  // Today's lunch is already chosen, so the picks are for browsing only.
+  $('going').hidden = show || $('going').hidden;
+  if (!show) return;
+  $('today-name').textContent = byId(visit.placeId).name;
+  $('today-rating').replaceChildren(...(visit.rating === 'yes'
+    ? [el('span', { ariaHidden: 'true', textContent: '✓ ' }), 'good']
+    : visit.rating === 'no' ? [el('span', { ariaHidden: 'true', textContent: '✗ ' }), 'not good'] : []));
 }
 
 function render() {
   today = isoDate(new Date());
   const visit = todaysVisit();
-  const going = Boolean(visit && byId(visit.placeId));
+  const going = Boolean(visit && byId(visit.placeId)) && !(day().browsing && isRated(visit));
   $('picks-view').hidden = going;
   $('going-view').hidden = !going;
   $('office-field').hidden = going;
@@ -292,6 +310,7 @@ function render() {
   } else {
     renderRain();
     renderPick();
+    renderTodayBanner(visit);
   }
   renderPassport();
 }
@@ -368,6 +387,7 @@ function wire() {
     const id = currentSet().shown;
     state.visits = state.visits.filter((v) => v.date !== today);
     state.visits.push({ placeId: id, date: today, office: state.office, rating: null });
+    day().browsing = false;
     log('going', { placeId: id });
     save();
     announce('');
@@ -378,11 +398,29 @@ function wire() {
   $('g-undo').addEventListener('click', () => {
     const v = todaysVisit();
     state.visits = state.visits.filter((x) => x.date !== today);
+    day().browsing = false;
     log('undo-going', { placeId: v?.placeId });
     save();
     announce('');
     render();
     showTop('pick-name');
+  });
+
+  $('g-back').addEventListener('click', () => {
+    day().browsing = true;
+    log('back-to-picks');
+    save();
+    announce('');
+    render();
+    showTop('pick-name');
+  });
+
+  $('today-open').addEventListener('click', () => {
+    day().browsing = false;
+    save();
+    announce('');
+    render();
+    showTop('g-name');
   });
 
   $('g-yes').addEventListener('click', () => rateVisit(todaysVisit(), 'yes'));
