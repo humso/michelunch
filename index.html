@@ -25,6 +25,17 @@
   <header class="top">
     <div class="top-row">
       <h1><img src="icons/icon.svg" alt="" width="36" height="36"> lunch picker</h1>
+      <div class="top-actions">
+      <button type="button" id="passport-chip" class="icon-btn chip" aria-label="Lunch passport">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+          <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="2.8" width="14" height="18.4" rx="2.6"/>
+            <circle cx="12" cy="10.6" r="3.4"/>
+            <path d="M8.6 16.6h6.8"/>
+          </g>
+        </svg>
+        <span id="passport-count" aria-hidden="true">0</span>
+      </button>
       <button type="button" id="prefs-open" class="icon-btn" aria-label="Preferences">
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
           <g fill="none" stroke="currentColor" stroke-linecap="round">
@@ -34,6 +45,7 @@
           </g>
         </svg>
       </button>
+      </div>
     </div>
     <fieldset class="offices" id="office-field">
       <legend class="visually-hidden">Office</legend>
@@ -140,6 +152,10 @@
           <span id="g-rated-text"></span>
           <button type="button" id="g-change" class="link">Change</button>
         </p>
+        <p id="g-stamp" class="stamp-line" hidden>
+          <span id="g-stamp-text"></span>
+          <button type="button" id="g-passport-link" class="link">See your passport</button>
+        </p>
       </section>
 
       <div class="undo" id="g-undo-box">
@@ -149,11 +165,6 @@
       <button type="button" id="g-back" class="btn wide" hidden>Back to picks</button>
     </div>
 
-      <section class="passport" id="passport-box" aria-labelledby="passport-h">
-        <h2 id="passport-h" class="small">Lunch passport</h2>
-        <div id="passport"></div>
-        <button type="button" id="passport-open" class="btn wide" hidden>See my places</button>
-      </section>
 
     <!-- Preferences screen -->
     <div id="prefs-view" class="view" hidden>
@@ -189,6 +200,10 @@
     <div id="passport-view" class="view" hidden>
       <button type="button" id="passport-back" class="btn small back">Back</button>
       <h2 class="page-title" id="pp-title" tabindex="-1">My lunch passport</h2>
+      <div id="pp-empty" class="pp-empty" hidden>
+        <span class="mascot" id="pp-empty-face"></span>
+        <p>Your lunch passport collects every place you try. Tap <b>Going here</b> on a pick, then rate it, to get your first stamp.</p>
+      </div>
       <div id="pp-counters"></div>
       <section class="pp-group" id="pp-starred" aria-labelledby="pp-starred-h">
         <h3 id="pp-starred-h">Starred</h3>

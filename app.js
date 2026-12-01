@@ -318,16 +318,11 @@ function passportCounters() {
     stat(p.neverAgain, 'never again', 'never again'));
 }
 
+// Header stamp counter: places tried, opens the passport page.
 function renderPassport() {
-  const tried = passport(data.places, state.visits).places > 0;
-  let empty;
-  if (!tried) {
-    const face = el('span', { className: 'mascot' });
-    setFace(face, 'sleepy');
-    empty = el('p', { className: 'hint hint-face' }, face, 'Starts with your first "Going here".');
-  }
-  $('passport').replaceChildren(tried ? passportCounters() : empty);
-  $('passport-open').hidden = !tried;
+  const n = passport(data.places, state.visits).places;
+  $('passport-count').textContent = String(n);
+  $('passport-chip').setAttribute('aria-label', `Lunch passport, ${n} ${n === 1 ? 'place' : 'places'} tried`);
 }
 
 const shortDate = (iso) => new Date(`${iso}T12:00`)
@@ -335,6 +330,10 @@ const shortDate = (iso) => new Date(`${iso}T12:00`)
 
 // Passport screen: every place you've been, grouped as Starred / Tried / Never again.
 function renderPassportPage() {
+  const empty = passport(data.places, state.visits).places === 0;
+  $('pp-empty').hidden = !empty;
+  $('pp-counters').hidden = empty;
+  if (empty) setFace($('pp-empty-face'), 'sleepy');
   $('pp-counters').replaceChildren(passportCounters());
   const groups = { starred: [], tried: [], never: [] };
   for (const p of data.places) {
@@ -405,6 +404,12 @@ function renderGoing(visit) {
     // A "no" only bans an unstarred place; a starred one goes Under review instead.
     $('g-no').textContent = placeStats(place.id, state.visits).stars ? 'No, not this time' : 'No, never again';
   }
+  // "+1 stamp" the first time a place goes in the passport.
+  $('g-stamp').hidden = !rated;
+  if (rated) {
+    const firstVisit = state.visits.filter((v) => v.placeId === place.id).length === 1 && !place.canteen;
+    $('g-stamp-text').textContent = firstVisit ? '+1 stamp!' : '';
+  }
   // Before rating you can cancel the choice; after rating you just leave, keeping it.
   $('g-undo-box').hidden = rated;
   $('g-back').hidden = !rated;
@@ -437,12 +442,13 @@ function render() {
   $('prefs-view').hidden = !showingPrefs;
   $('prefs-open').hidden = showingPrefs;
   $('passport-view').hidden = !showingPassport || showingPrefs;
-  $('passport-box').hidden = page;
+  $('passport-chip').hidden = showingPassport && !showingPrefs;
   $('picks-view').hidden = going || page;
   $('going-view').hidden = !going || page;
   $('office-field').hidden = going || page;
   renderOffices();
   renderRating();
+  renderPassport();
   if (showingPrefs) {
     $('rate').hidden = true;
     renderStylePicker();
@@ -460,7 +466,6 @@ function render() {
     renderPick();
     renderTodayBanner(visit);
   }
-  renderPassport();
 }
 
 // After switching screens, move focus (and the screen reader) to the new heading.
@@ -589,14 +594,18 @@ function wire() {
     showTop('pick-name');
   });
 
-  $('passport-open').addEventListener('click', () => {
+  const openPassport = () => {
+    showingPrefs = false;
     showingPassport = true;
     log('passport-open');
     save();
     announce('');
     render();
     showTop('pp-title');
-  });
+  };
+  $('passport-chip').addEventListener('click', openPassport);
+  $('g-passport-link').addEventListener('click', openPassport);
+
   $('prefs-open').addEventListener('click', () => {
     prefsReturn = showingPassport ? 'pp-title' : !$('going-view').hidden ? 'g-name' : 'pick-name';
     showingPrefs = true;
