@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lunch Picker</title>
+  <meta name="description" content="One confident lunch pick near the office, in about 10 seconds.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbf7f2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#171412" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍱</text></svg>">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#pick-name">Skip to today's pick</a>
+
+  <header class="top">
+    <h1>Lunch picker</h1>
+    <fieldset class="offices">
+      <legend>I'm at</legend>
+      <div class="seg" id="offices"></div>
+    </fieldset>
+  </header>
+
+  <main>
+    <p id="loading" class="hint">Loading places…</p>
+
+    <section id="rate" class="card rate" hidden aria-labelledby="rate-q">
+      <h2 id="rate-q">Was <span id="rate-name"></span> good?</h2>
+      <p class="hint" id="rate-when"></p>
+      <div class="row">
+        <button type="button" id="rate-yes" class="btn">Yes, good</button>
+        <button type="button" id="rate-no" class="btn">No, never again</button>
+      </div>
+      <button type="button" id="rate-skip" class="link">Skip</button>
+    </section>
+
+    <p id="status" class="status" role="status"></p>
+
+    <div id="app" hidden>
+      <label class="toggle">
+        <input type="checkbox" id="raining">
+        <span>It's raining</span>
+      </label>
+
+      <section class="card pick" aria-labelledby="pick-name">
+        <p class="eyebrow" id="pick-eyebrow">Today's pick</p>
+        <div aria-live="polite" aria-atomic="true">
+          <h2 id="pick-name" tabindex="-1"></h2>
+          <p class="meta" id="pick-meta"></p>
+          <p class="meta" id="pick-where"></p>
+          <p class="dishes" id="pick-dishes"></p>
+        </div>
+        <div class="row">
+          <button type="button" id="going" class="btn primary" aria-pressed="false">Going here</button>
+          <a id="directions" class="btn" target="_blank" rel="noopener">Directions<span class="visually-hidden"> (opens Google Maps)</span></a>
+        </div>
+        <p id="going-note" class="hint" hidden>
+          Enjoy. I'll ask how it was next time.
+          <button type="button" id="undo" class="link">Undo</button>
+        </p>
+      </section>
+
+      <section class="also" aria-labelledby="also-h">
+        <h2 id="also-h" class="small">Also</h2>
+        <ul id="alts" class="alts"></ul>
+      </section>
+
+      <button type="button" id="another" class="btn wide">Another pick</button>
+    </div>
+  </main>
+
+  <footer>
+    <button type="button" id="export" class="link">Export backup</button>
+    <p class="hint">Places last checked <span id="checked"></span>. Prices are typical lunch estimates.</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,606 @@
+{
+  "offices": [
+    {
+      "id": "old-broad",
+      "name": "33 Old Broad St",
+      "lat": 51.5158235,
+      "lon": -0.0835294,
+      "default": true
+    },
+    {
+      "id": "gresham-10",
+      "name": "10 Gresham St",
+      "lat": 51.5152323,
+      "lon": -0.0949627
+    },
+    {
+      "id": "gresham-25",
+      "name": "25 Gresham St",
+      "lat": 51.5163831,
+      "lon": -0.095489
+    }
+  ],
+  "places": [
+    {
+      "id": "canteen",
+      "name": "Office canteen",
+      "cuisine": "Canteen",
+      "price": 13,
+      "address": "Your office",
+      "mapsUrl": null,
+      "dishes": [],
+      "dietary": [],
+      "priceNote": "You said £12–15",
+      "lastChecked": "2026-12-01",
+      "canteen": true,
+      "exemptFromPriceCap": true,
+      "walk": {
+        "old-broad": 0,
+        "gresham-10": 0,
+        "gresham-25": 0
+      }
+    },
+    {
+      "id": "ms-foodhall-bishopsgate",
+      "name": "M&S Foodhall",
+      "cuisine": "Supermarket",
+      "price": 6,
+      "address": "15 Bishopsgate, London EC2N 3NW",
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=M%26S%20Foodhall%2C%2015%20Bishopsgate%2C%20London%20EC2N%203NW",
+      "dishes": [
+        "meal deal"
+      ],
+      "dietary": [],
+      "priceNote": "Estimate: meal deal",
+      "lastChecked": "2026-12-01",
+      "walk": {
+        "old-broad": 3,
+        "gresham-10": null,
+        "gresham-25": null
+      }
+    },
+    {
+      "id": "hop-london-wall",
+      "name": "HOP Vietnamese",
+      "cuisine": "Vietnamese",
+      "price": 11,
+      "address": "60 London Wall, London",
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=HOP%20Vietnamese%2C%2060%20London%20Wall%2C%20London",
+      "dishes": [
+        "bánh mì",
+        "rice bowls",
+        "phở"
+      ],
+      "dietary": [],
+      "priceNote": "Estimate from Google band £10–20",
+      "lastChecked": "2026-12-01",
+      "walk": {
+        "old-broad": 4,
+        "gresham-10": 11,
+        "gresham-25": 10
+      }
+    },
+    {
+      "id": "salad-project-bank",
+      "name": "The Salad Project",
+      "cuisine": "Salad",
+      "price": 11,
+      "address": "1 Old Broad St, London",
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=The%20Salad%20Project%2C%201%20Old%20Broad%20St%2C%20London",
+      "dishes": [
+        "salad bowls"
+      ],
+      "dietary": [],
+      "priceNote": "Estimate from Google band",
+      "lastChecked": "2026-12-01",
+      "walk": {
+        "old-broad": 4,
+        "gresham-10": 10,
+        "gresham-25": 11
+      }
+    },
+    {
+      "id": "keu-city",
+      "name": "Bánh Mì Kêu Deli City",
+      "cuisine": "Vietnamese",
+      "price": 10,
+      "address": "168 London Wall, London EC2M 5QD",
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=B%C3%A1nh%20M%C3%AC%20K%C3%AAu%20Deli%20City%2C%20168%20London%20Wall%2C%20London%20EC2M%205QD",
+      "dishes": [
+        "bánh mì",
+        "rice bowls"
+      ],
+      "dietary": [],
+      "priceNote": "Estimate from Google band £10–20",
+      "lastChecked": "2026-12-01",
+      "walk": {
+        "old-broad": 5,
+        "gresham-10": 10,
+        "gresham-25": 9
+      }
+    },
+    {
+      "id": "urban-greens-london-wall",
+      "name": "Urban Greens",
+      "cuisine": "Salad",
+      "price": 11,
+      "address": "26 Copthall Ave, London",
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=Urban%20Greens%2C%2026%20Copthall%20Ave%2C%20London",
+      "dishes": [
+        "salad bowls"
+      ],
+      "dietary": [],
+      "priceNote": "Estimate from Google band £10–20",
+      "lastChecked": "2026-12-01",
+      "walk": {
+        "old-broad": 5,
+        "gresham-10": 10,
+        "gresham-25": 10
+      }
+    },
+    {
+      "id": "sushidog-bishopsgate",
+      "name": "SushiDog",
+      "cuisine": "Japanese",
+      "price": 9,
+      "address": "166-170 Bishopsgate, London EC2M 4LX",
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=SushiDog%2C%20166-170%20Bishopsgate%2C%20London%20EC2M%204LX",
+      "dishes": [
+        "sushi rolls",
+        "poke"
+      ],
+      "dietary": [],
+      "priceNote": "Estimate from Google band £1–10",
+      "lastChecked": "2026-12-01",
+      "walk": {
+        "old-broad": 6,
+        "gresham-10": null,
+        "gresham-25": null
+      }
+    },
+    {
+      "id": "itsu-copthall",
+      "name": "itsu",
+      "cuisine": "Japanese",
+      "price": 9,
+      "address": "2 Copthall Ave, London",
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=itsu%2C%202%20Copthall%20Ave%2C%20London",
+      "dishes": [
+        "sushi",
+        "rice bowls",
+        "gyoza"
+      ],
+      "dietary": [],
+      "priceNote": "Estimate from Google band £1–10",
+      "lastChecked": "2026-12-01",
+      "walk": {
+        "old-broad": 6,
+        "gresham-10": 9,
+        "gresham-25": 9
+      }
+    },
+    {
+      "id": "eatviet-devonshire-row",
+      "name": "Eatviet",
+      "cuisine": "Vietnamese",
+      "price": 11,
+      "address": "10 Devonshire Row, London EC2M 4RH",
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=Eatviet%2C%2010%20Devonshire%20Row%2C%20London%20EC2M%204RH",
+      "dishes": [
+        "bánh mì",
+        "bún",
+        "phở"
+      ],
+      "dietary": [],
+      "priceNote": "Estimate from Google band £10–20",
+      "lastChecked": "2026-12-01",
+      "walk": {
+        "old-broad": 6,
+        "gresham-10": null,
+        "gresham-25": null
+      }
+    },
+    {
+      "id": "salad-kitchen-threadneedle",
+      "name": "The Salad Kitchen",
+      "cuisine": "Salad",
+      "price": 11,
+      "address": "23 Threadneedle St, London",
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=The%20Salad%20Kitchen%2C%2023%20Threadneedle%20St%2C%20London",
+      "dishes": [
+        "salad bowls"
+      ],
+      "dietary": [],
+      "priceNote": "Estimate from Google band £10–20",
+      "lastChecked": "2026-12-01",
+      "walk": {
+        "old-broad": 6,
+        "gresham-10": 10,
+        "gresham-25": 11
+      }
+    },
+    {
+      "id": "notto-broadgate",
+      "name": "NOTTO Pasta",
+      "cuisine": "Pasta",
+      "price": 12,
+      "address": "1 Broadgate, London",
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=NOTTO%20Pasta%2C%201%20Broadgate%2C%20London",
+      "dishes": [
+        "fresh pasta"
+      ],
+      "dietary": [],
+      "priceNote": "Estimate from Google band £10–20",
+      "lastChecked": "2026-12-01",
+      "walk": {
+        "old-broad": 6,
+        "gresham-10": 15,
+        "gresham-25": null
+      }
+    },
+    {
+      "id": "marugame-liverpool-st",
+      "name": "Marugame Udon",
+      "cuisine": "Japanese",
+      "price": 13,
+      "address": "114 Middlesex St, London E1 7JH",
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=Marugame%20Udon%2C%20114%20Middlesex%20St%2C%20London%20E1%207JH",
+      "dishes": [
+        "udon",
+        "chicken katsu curry",
+        "tempura"
+      ],
+      "dietary": [],
+      "priceNote": "Chicken katsu meal deal £12.95 (Just Eat listing)",
+      "lastChecked": "2026-12-01",
+      "katsu": true,
+      "walk": {
+        "old-broad": 8,
+        "gresham-10": null,
+        "gresham-25": null
+      }
+    },
+    {
+      "id": "city-caphe",
+      "name": "City Càphê",
+      "cuisine": "Vietnamese",
+      "price": 10,
+      "address": "17 Ironmonger Ln, London EC2V 8EY",
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=City%20C%C3%A0ph%C3%AA%2C%2017%20Ironmonger%20Ln%2C%20London%20EC2V%208EY",
+      "dishes": [
+        "bánh mì",
+        "bún",
+        "phở"
+      ],
+      "dietary": [],
+      "priceNote": "Estimate from Google band £10–20",
+      "lastChecked": "2026-12-01",
+      "walk": {
+        "old-broad": 9,
+        "gresham-10": 4,
+        "gresham-25": 5
+      }
+    },
+    {
+      "id": "3-mien",
+      "name": "3 Miền",
+      "cuisine": "Vietnamese",
+      "price": 12,
+      "address": "64 Middlesex St, London E1 7EZ",
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=3%20Mi%E1%BB%81n%2C%2064%20Middlesex%20St%2C%20London%20E1%207EZ",
+      "dishes": [
+        "phở",
+        "bánh mì"
+      ],
+      "dietary": [],
+      "priceNote": "Estimate from Google band £10–20",
+      "lastChecked": "2026-12-01",
+      "walk": {
+        "old-broad": 10,
+        "gresham-10": null,
+        "gresham-25": null
+      }
+    },
+    {
+      "id": "hohaki",
+      "name": "Hohaki",
+      "cuisine": "Vietnamese",
+      "price": 13,
+      "address": "Aldgate House, 68 Middlesex St, London E1 7EZ",
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=Hohaki%2C%20Aldgate%20House%2C%2068%20Middlesex%20St%2C%20London%20E1%207EZ",
+      "dishes": [
+        "phở",
+        "noodle soups"
+      ],
+      "dietary": [],
+      "priceNote": "Estimate from Google band £10–20",
+      "lastChecked": "2026-12-01",
+      "phoFocused": true,
+      "walk": {
+        "old-broad": 10,
+        "gresham-10": null,
+        "gresham-25": null
+      }
+    },
+    {
+      "id": "wasabi-fenchurch",
+      "name": "Wasabi",
+      "cuisine": "Japanese",
+      "price": 9,
+      "address": "30 Fenchurch St, London",
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=Wasabi%2C%2030%20Fenchurch%20St%2C%20London",
+      "dishes": [
+        "chicken katsu curry",
+        "sushi",
+        "bento"
+      ],
+      "dietary": [],
+      "priceNote": "Estimate from Google band £10–20",
+      "lastChecked": "2026-12-01",
+      "katsu": true,
+      "walk": {
+        "old-broad": 10,
+        "gresham-10": null,
+        "gresham-25": null
+      }
+    },
+    {
+      "id": "itsu-cheapside",
+      "name": "itsu",
+      "cuisine": "Japanese",
+      "price": 10,
+      "address": "107 Cheapside, London",
+      "walk": {
+        "old-broad": 12,
+        "gresham-10": 2,
+        "gresham-25": 5
+      },
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=itsu%2C%20107%20Cheapside%2C%20London",
+      "dishes": [
+        "sushi",
+        "rice bowls",
+        "gyoza"
+      ],
+      "dietary": [],
+      "priceNote": "Estimate from Google band £10–20",
+      "lastChecked": "2026-12-01"
+    },
+    {
+      "id": "k10-bank",
+      "name": "K10",
+      "cuisine": "Japanese",
+      "price": 9,
+      "address": "15 Queen St, London EC4N 1TX",
+      "walk": {
+        "old-broad": 11,
+        "gresham-10": 5,
+        "gresham-25": 7
+      },
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=K10%2C%2015%20Queen%20St%2C%20London%20EC4N%201TX",
+      "dishes": [
+        "chicken katsu curry",
+        "sushi"
+      ],
+      "dietary": [],
+      "priceNote": "Estimate from Google band £1–10",
+      "lastChecked": "2026-12-01",
+      "katsu": true
+    },
+    {
+      "id": "donburi-ludgate",
+      "name": "Donburi",
+      "cuisine": "Japanese",
+      "price": 12,
+      "address": "9 Ludgate Square, London EC4M 7AS",
+      "walk": {
+        "old-broad": null,
+        "gresham-10": 8,
+        "gresham-25": 10
+      },
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=Donburi%2C%209%20Ludgate%20Square%2C%20London%20EC4M%207AS",
+      "dishes": [
+        "chicken katsu curry",
+        "donburi"
+      ],
+      "dietary": [],
+      "priceNote": "Estimate from Google band £10–20",
+      "lastChecked": "2026-12-01",
+      "katsu": true
+    },
+    {
+      "id": "honi-poke-st-pauls",
+      "name": "Honi Poke",
+      "cuisine": "Poke",
+      "price": 12,
+      "address": "144 Cheapside, London",
+      "walk": {
+        "old-broad": 14,
+        "gresham-10": 2,
+        "gresham-25": 4
+      },
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=Honi%20Poke%2C%20144%20Cheapside%2C%20London",
+      "dishes": [
+        "poke bowls"
+      ],
+      "dietary": [],
+      "priceNote": "Estimate from Google band £10–20",
+      "lastChecked": "2026-12-01"
+    },
+    {
+      "id": "eatviet-bow-lane",
+      "name": "Eatviet",
+      "cuisine": "Vietnamese",
+      "price": 11,
+      "address": "11 Bow Ln, London EC4M 9AL",
+      "walk": {
+        "old-broad": 12,
+        "gresham-10": 6,
+        "gresham-25": 9
+      },
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=Eatviet%2C%2011%20Bow%20Ln%2C%20London%20EC4M%209AL",
+      "dishes": [
+        "bánh mì",
+        "bún",
+        "phở"
+      ],
+      "dietary": [],
+      "priceNote": "Estimate from Google band £10–20",
+      "lastChecked": "2026-12-01"
+    },
+    {
+      "id": "dan-pho-queen-victoria",
+      "name": "Dan Pho",
+      "cuisine": "Vietnamese",
+      "price": 12,
+      "address": "43 Queen Victoria St, London",
+      "walk": {
+        "old-broad": 11,
+        "gresham-10": 6,
+        "gresham-25": 9
+      },
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=Dan%20Pho%2C%2043%20Queen%20Victoria%20St%2C%20London",
+      "dishes": [
+        "phở"
+      ],
+      "dietary": [],
+      "priceNote": "Estimate from Google band £10–20",
+      "lastChecked": "2026-12-01",
+      "phoFocused": true
+    },
+    {
+      "id": "urban-greens-st-pauls",
+      "name": "Urban Greens",
+      "cuisine": "Salad",
+      "price": 11,
+      "address": "1 New Change, London",
+      "walk": {
+        "old-broad": null,
+        "gresham-10": 4,
+        "gresham-25": 6
+      },
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=Urban%20Greens%2C%201%20New%20Change%2C%20London",
+      "dishes": [
+        "salad bowls"
+      ],
+      "dietary": [],
+      "priceNote": "Estimate from Google band £10–20",
+      "lastChecked": "2026-12-01"
+    },
+    {
+      "id": "tossed-cheapside",
+      "name": "Tossed",
+      "cuisine": "Salad",
+      "price": 10,
+      "address": "120 Cheapside, London",
+      "walk": {
+        "old-broad": 13,
+        "gresham-10": 1,
+        "gresham-25": 3
+      },
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=Tossed%2C%20120%20Cheapside%2C%20London",
+      "dishes": [
+        "salads",
+        "wraps"
+      ],
+      "dietary": [],
+      "priceNote": "Estimate from Google band £10–20",
+      "lastChecked": "2026-12-01"
+    },
+    {
+      "id": "salad-project-mansion-house",
+      "name": "The Salad Project",
+      "cuisine": "Salad",
+      "price": 11,
+      "address": "32 Watling St, London",
+      "walk": {
+        "old-broad": 11,
+        "gresham-10": 6,
+        "gresham-25": 8
+      },
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=The%20Salad%20Project%2C%2032%20Watling%20St%2C%20London",
+      "dishes": [
+        "salad bowls"
+      ],
+      "dietary": [],
+      "priceNote": "Estimate from Google band",
+      "lastChecked": "2026-12-01"
+    },
+    {
+      "id": "pilpel-st-pauls",
+      "name": "Pilpel",
+      "cuisine": "Middle Eastern",
+      "price": 8,
+      "address": "5 Queens Head Passage, London",
+      "walk": {
+        "old-broad": null,
+        "gresham-10": 5,
+        "gresham-25": 6
+      },
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=Pilpel%2C%205%20Queens%20Head%20Passage%2C%20London",
+      "dishes": [
+        "falafel",
+        "hummus"
+      ],
+      "dietary": [],
+      "priceNote": "Estimate from Google band £1–10",
+      "lastChecked": "2026-12-01"
+    },
+    {
+      "id": "coco-di-mama-cheapside",
+      "name": "Coco di Mama",
+      "cuisine": "Pasta",
+      "price": 8,
+      "address": "10 St Martin's Le Grand, London",
+      "walk": {
+        "old-broad": null,
+        "gresham-10": 4,
+        "gresham-25": 4
+      },
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=Coco%20di%20Mama%2C%2010%20St%20Martin%27s%20Le%20Grand%2C%20London",
+      "dishes": [
+        "pasta to go"
+      ],
+      "dietary": [],
+      "priceNote": "Estimate from Google band £1–10",
+      "lastChecked": "2026-12-01"
+    },
+    {
+      "id": "mangio-pasta",
+      "name": "MANGIO Pasta",
+      "cuisine": "Pasta",
+      "price": 9,
+      "address": "30 Knightrider St, London",
+      "walk": {
+        "old-broad": null,
+        "gresham-10": 7,
+        "gresham-25": 9
+      },
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=MANGIO%20Pasta%2C%2030%20Knightrider%20St%2C%20London",
+      "dishes": [
+        "fresh filled pasta"
+      ],
+      "dietary": [],
+      "priceNote": "Estimate from Google band £1–10",
+      "lastChecked": "2026-12-01"
+    },
+    {
+      "id": "ms-new-change",
+      "name": "M&S Simply Food",
+      "cuisine": "Supermarket",
+      "price": 6,
+      "address": "3A New Change, London",
+      "walk": {
+        "old-broad": null,
+        "gresham-10": 4,
+        "gresham-25": 6
+      },
+      "mapsUrl": "https://www.google.com/maps/dir/?api=1&travelmode=walking&destination=M%26S%20Simply%20Food%2C%203A%20New%20Change%2C%20London",
+      "dishes": [
+        "meal deal"
+      ],
+      "dietary": [],
+      "priceNote": "Estimate: meal deal",
+      "lastChecked": "2026-12-01"
+    }
+  ]
+}
