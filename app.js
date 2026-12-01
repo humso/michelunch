@@ -90,15 +90,9 @@ async function updateWeather({ wait = false } = {}) {
   if (wait) await Promise.race([job, new Promise((r) => setTimeout(r, 1500))]);
 }
 
+// The rain chip only appears when the forecast changes the picks.
 function renderRain() {
-  const w = day().weather;
-  const el = $('rain-info');
-  el.hidden = !w;
-  if (!w) return;
-  el.classList.toggle('wet', w.raining);
-  el.textContent = w.raining
-    ? 'Rain near the office now or in the next hour, so picks favour places 5 min or closer.'
-    : 'Dry near the office for the next hour.';
+  $('rain-info').hidden = !day().weather?.raining;
 }
 
 // ---- Rendering ----
@@ -107,17 +101,37 @@ function walkText(p, office = state.office) {
   return `${walkFrom(p, office)} min walk`;
 }
 
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+};
+const hidden = (text) => el('span', { className: 'visually-hidden', textContent: text });
+const priceNode = (p) => [hidden('about '), `£${p.price}`];
+
 // Fills the shared place details on either screen (prefix "pick" or "g").
 function fillPlace(prefix, place, office) {
+  const sticker = $(`${prefix}-cuisine`);
+  sticker.textContent = place.canteen ? 'Canteen' : place.cuisine;
+  sticker.dataset.cuisine = place.cuisine;
   $(`${prefix}-name`).textContent = place.name;
   const stars = starNodes(place.id);
   $(`${prefix}-stars`).replaceChildren(...stars);
   $(`${prefix}-stars`).hidden = !stars.length;
-  $(`${prefix}-meta`).textContent = `${place.cuisine} · about £${place.price}`;
-  $(`${prefix}-where`).textContent = place.canteen
-    ? 'In the office'
-    : `${place.address} · ${walkText(place, office)} from ${officeName(office)}`;
+  $(`${prefix}-stats`).replaceChildren(
+    el('li', {}, ...priceNode(place)),
+    el('li', {}, place.canteen ? 'In the office' : `${walkFrom(place, office)} min walk`),
+  );
+  $(`${prefix}-where`).textContent = place.canteen ? '' : place.address;
+  $(`${prefix}-where`).hidden = place.canteen;
   $(`${prefix}-dishes`).textContent = place.dishes?.length ? place.dishes.join(', ') : '';
+}
+
+function pop() {
+  const body = $('pick-body');
+  body.classList.remove('pop');
+  void body.offsetWidth; // restart the animation
+  body.classList.add('pop');
 }
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -182,8 +196,12 @@ function renderPick() {
   if (!place) {
     $('pick-eyebrow').textContent = 'Nothing fits today';
     $('pick-name').textContent = 'Try the canteen';
-    $('pick-meta').textContent = 'Every nearby place is over your limits, rated "no", or visited this week.';
-    for (const id of ['pick-where', 'pick-dishes']) $(id).textContent = '';
+    $('pick-where').hidden = false;
+    $('pick-where').textContent = 'Every nearby place is over your limits, rated "no", or visited this week.';
+    $('pick-cuisine').textContent = 'Canteen';
+    $('pick-cuisine').dataset.cuisine = 'Canteen';
+    $('pick-stats').replaceChildren();
+    $('pick-dishes').textContent = '';
     $('pick-stars').hidden = true;
     $('going').hidden = true;
     $('directions').hidden = true;
@@ -203,23 +221,21 @@ function renderPick() {
     const p = byId(id);
     const btn = document.createElement('button');
     btn.type = 'button';
-    const name = Object.assign(document.createElement('span'), { className: 'name', textContent: p.canteen ? 'Canteen' : p.name });
-    const sub = Object.assign(document.createElement('span'), {
-      className: 'sub',
-      textContent: p.canteen ? `In the office · about £${p.price}` : `${p.cuisine} · about £${p.price} · ${walkText(p)}`,
-    });
+    const name = el('span', { className: 'name', textContent: p.canteen ? 'Canteen' : p.name });
     const stars = starNodes(id, { long: false });
-    if (stars.length) {
-      const badge = Object.assign(document.createElement('span'), { className: 'stars-inline' });
-      badge.append(...stars);
-      name.append(' ', badge);
-    }
+    if (stars.length) name.append(el('span', { className: 'stars-inline' }, ...stars));
+    const sub = el('span', { className: 'sub' },
+      el('span', { className: 'chip-cuisine', textContent: p.canteen ? 'Canteen' : p.cuisine }),
+      el('span', {}, ...priceNode(p)),
+      el('span', { textContent: walkText(p) }));
+    sub.firstChild.dataset.cuisine = p.cuisine;
     btn.append(name, sub);
     btn.addEventListener('click', () => {
       set.shown = id;
       log('show-alt', { placeId: id });
       save();
       render();
+      pop();
       $('pick-name').focus();
     });
     const li = document.createElement('li');
@@ -230,9 +246,16 @@ function renderPick() {
 
 function renderPassport() {
   const p = passport(data.places, state.visits);
-  $('passport').textContent = p.places
-    ? [plural(p.places, 'place'), plural(p.cuisines, 'cuisine'), `${p.starred} starred`, `${p.neverAgain} never‑again`].join(' · ')
-    : 'Starts with your first "Going here".';
+  if (!p.places) {
+    $('passport').replaceChildren(el('p', { className: 'hint', textContent: 'Starts with your first "Going here".' }));
+    return;
+  }
+  const stat = (n, one, many) => el('li', {}, el('b', { textContent: String(n) }), el('span', { textContent: n === 1 ? one : many }));
+  $('passport').replaceChildren(el('ul', { className: 'passport-stats' },
+    stat(p.places, 'place', 'places'),
+    stat(p.cuisines, 'cuisine', 'cuisines'),
+    stat(p.starred, 'starred', 'starred'),
+    stat(p.neverAgain, 'never again', 'never again')));
 }
 
 function renderGoing(visit) {
@@ -384,6 +407,7 @@ function wire() {
     log('another');
     save();
     render();
+    pop();
   });
 
   $('export').addEventListener('click', () => {

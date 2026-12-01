@@ -1,7 +1,7 @@
 // Offline support. Online, every file comes fresh from the network, so the page and
 // its scripts always match. Offline (or on a very slow connection), the last copy
 // saved in the cache is used instead.
-const VERSION = 'lunch-picker-v0.3.1';
+const VERSION = 'lunch-picker-v0.4.0';
 const SHELL = [
   './', 'index.html', 'style.css', 'app.js', 'pick.js', 'places.json',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/apple-touch-icon.png',
