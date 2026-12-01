@@ -25,7 +25,7 @@
   <header class="top">
     <h1><img src="icons/icon.svg" alt="" width="32" height="32"> Lunch picker</h1>
     <fieldset class="offices" id="office-field">
-      <legend>I'm at</legend>
+      <legend class="visually-hidden">Office</legend>
       <div class="seg" id="offices"></div>
     </fieldset>
   </header>
@@ -135,10 +135,30 @@
       <button type="button" id="g-back" class="btn wide" hidden>Back to picks</button>
     </div>
 
-      <section class="passport" aria-labelledby="passport-h">
+      <section class="passport" id="passport-box" aria-labelledby="passport-h">
         <h2 id="passport-h" class="small">Lunch passport</h2>
         <div id="passport"></div>
+        <button type="button" id="passport-open" class="btn wide" hidden>See my places</button>
       </section>
+
+    <!-- Passport screen: every place you've been -->
+    <div id="passport-view" class="view" hidden>
+      <button type="button" id="passport-back" class="btn small back">Back</button>
+      <h2 class="page-title" id="pp-title" tabindex="-1">My lunch passport</h2>
+      <div id="pp-counters"></div>
+      <section class="pp-group" id="pp-starred" aria-labelledby="pp-starred-h">
+        <h3 id="pp-starred-h">Starred</h3>
+        <ul class="places-list"></ul>
+      </section>
+      <section class="pp-group" id="pp-tried" aria-labelledby="pp-tried-h">
+        <h3 id="pp-tried-h">Tried</h3>
+        <ul class="places-list"></ul>
+      </section>
+      <section class="pp-group" id="pp-never" aria-labelledby="pp-never-h">
+        <h3 id="pp-never-h">Never again</h3>
+        <ul class="places-list"></ul>
+      </section>
+    </div>
     </div>
   </main>
 

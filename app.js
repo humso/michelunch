@@ -244,18 +244,76 @@ function renderPick() {
   }));
 }
 
-function renderPassport() {
+function passportCounters() {
   const p = passport(data.places, state.visits);
-  if (!p.places) {
-    $('passport').replaceChildren(el('p', { className: 'hint', textContent: 'Starts with your first "Going here".' }));
-    return;
-  }
   const stat = (n, one, many) => el('li', {}, el('b', { textContent: String(n) }), el('span', { textContent: n === 1 ? one : many }));
-  $('passport').replaceChildren(el('ul', { className: 'passport-stats' },
+  return el('ul', { className: 'passport-stats' },
     stat(p.places, 'place', 'places'),
     stat(p.cuisines, 'cuisine', 'cuisines'),
     stat(p.starred, 'starred', 'starred'),
-    stat(p.neverAgain, 'never again', 'never again')));
+    stat(p.neverAgain, 'never again', 'never again'));
+}
+
+function renderPassport() {
+  const tried = passport(data.places, state.visits).places > 0;
+  $('passport').replaceChildren(tried ? passportCounters()
+    : el('p', { className: 'hint', textContent: 'Starts with your first "Going here".' }));
+  $('passport-open').hidden = !tried;
+}
+
+const shortDate = (iso) => new Date(`${iso}T12:00`)
+  .toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+
+// Passport screen: every place you've been, grouped as Starred / Tried / Never again.
+function renderPassportPage() {
+  $('pp-counters').replaceChildren(passportCounters());
+  const groups = { starred: [], tried: [], never: [] };
+  for (const p of data.places) {
+    const visits = state.visits.filter((v) => v.placeId === p.id);
+    if (!visits.length || p.canteen) continue;
+    const st = placeStats(p.id, visits);
+    const last = visits.map((v) => v.date).sort().at(-1);
+    const unrated = visits.some((v) => v.rating == null);
+    groups[st.banned ? 'never' : st.stars ? 'starred' : 'tried'].push({ p, st, last, count: visits.length, unrated });
+  }
+  groups.starred.sort((a, b) => b.st.stars - a.st.stars || (a.last < b.last ? 1 : -1));
+  groups.tried.sort((a, b) => (a.last < b.last ? 1 : -1));
+  groups.never.sort((a, b) => (a.last < b.last ? 1 : -1));
+
+  for (const [key, rows] of Object.entries(groups)) {
+    const section = $(`pp-${key}`);
+    section.hidden = !rows.length;
+    section.querySelector('ul').replaceChildren(...rows.map(({ p, st, last, count, unrated }) => {
+      const name = el('span', { className: 'name', textContent: p.name });
+      const stars = starNodes(p.id, { long: false });
+      if (stars.length) name.append(el('span', { className: 'stars-inline' }, ...stars));
+      const chip = el('span', { className: 'chip-cuisine', textContent: p.cuisine });
+      chip.dataset.cuisine = p.cuisine;
+      const sub = el('span', { className: 'sub' }, chip,
+        el('span', { textContent: count === 1 ? '1 visit' : `${count} visits` }),
+        el('span', { textContent: `Last ${shortDate(last)}` }));
+      if (st.review && !st.stars) sub.append(el('span', { className: 'flag', textContent: 'Under review' }));
+      if (unrated) sub.append(el('span', { className: 'flag', textContent: 'Not rated yet' }));
+      const row = el('li', { className: 'place-row' }, name, sub);
+      if (st.banned) {
+        const undo = el('button', { type: 'button', className: 'link', textContent: 'Undo never again' });
+        undo.addEventListener('click', () => unban(p));
+        row.append(undo);
+      }
+      return row;
+    }));
+  }
+}
+
+// Removes the "no" that banned a place (marks it skipped), e.g. after a mis-tap.
+function unban(place) {
+  const lastNo = state.visits.filter((v) => v.placeId === place.id && v.rating === 'no').at(-1);
+  if (!lastNo) return;
+  lastNo.rating = 'skipped';
+  log('unban', { placeId: place.id });
+  save();
+  announce(`${place.name} can be suggested again.`);
+  render();
 }
 
 function renderGoing(visit) {
@@ -296,15 +354,24 @@ function renderTodayBanner(visit) {
     : visit.rating === 'no' ? [el('span', { ariaHidden: 'true', textContent: '✗ ' }), 'not good'] : []));
 }
 
+let showingPassport = false;
+
 function render() {
   today = isoDate(new Date());
   const visit = todaysVisit();
   const going = Boolean(visit && byId(visit.placeId)) && !(day().browsing && isRated(visit));
-  $('picks-view').hidden = going;
-  $('going-view').hidden = !going;
-  $('office-field').hidden = going;
+  $('passport-view').hidden = !showingPassport;
+  $('passport-box').hidden = showingPassport;
+  $('picks-view').hidden = going || showingPassport;
+  $('going-view').hidden = !going || showingPassport;
+  $('office-field').hidden = going || showingPassport;
   renderOffices();
   renderRating();
+  if (showingPassport) {
+    $('rate').hidden = true;
+    renderPassportPage();
+    return;
+  }
   if (going) {
     renderGoing(visit);
   } else {
@@ -404,6 +471,21 @@ function wire() {
     announce('');
     render();
     showTop('pick-name');
+  });
+
+  $('passport-open').addEventListener('click', () => {
+    showingPassport = true;
+    log('passport-open');
+    save();
+    announce('');
+    render();
+    showTop('pp-title');
+  });
+  $('passport-back').addEventListener('click', () => {
+    showingPassport = false;
+    announce('');
+    render();
+    showTop(todaysVisit() && !$('going-view').hidden ? 'g-name' : 'pick-name');
   });
 
   $('g-back').addEventListener('click', () => {
