@@ -1,0 +1,51 @@
+/* Toy · Bento: a teal lunch tray with white compartments, egg-yolk yellow
+   buttons and seaweed-dark outlines. */
+:root {
+  --bg: #1f6e68;           /* the tray */
+  --dots: #24807a;
+  --surface: #ffffff;
+  --ink: #13211f;
+  --text: #13211f;
+  --muted: #4a5a57;        /* 7.4:1 on white */
+  --red: #ffb300;          /* egg yolk; dark text on it 9.9:1 */
+  --red-deep: #c78400;
+  --red-text: #9a4d00;
+  --sky: #d5f0ea;
+  --sun: #ffb300;
+  --soft-yellow: #fff3d1;
+  --green: #c8efc9;
+  --on-tray: #ffffff;      /* text sitting directly on the teal tray */
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f3b38;
+    --dots: #154743;
+    --surface: #1d2b29;
+    --ink: #030807;
+    --text: #f1f7f6;
+    --muted: #b9cbc8;
+    --red-text: #ffc94d;
+    --soft-yellow: #2f2a17;
+    --green: #c8efc9;
+  }
+}
+
+/* Yellow surfaces take dark text */
+.seg input:checked + label,
+.tab,
+.btn.primary { color: #13211f; }
+
+/* Compartments: square-ish corners like a bento box */
+.card { border-radius: 18px; }
+.alts button { border-radius: 14px; }
+.btn { border-radius: 16px; }
+.seg { border-radius: 16px; }
+.seg label { border-radius: 10px; }
+
+/* Anything sitting directly on the tray needs light text */
+.top h1, .small, .pp-group h3, .page-title,
+footer .hint, #loading { color: var(--on-tray); }
+footer .link, .undo .hint { color: var(--on-tray); }
+.passport .hint { color: var(--on-tray); }
+.sticker { transform: none; }
+.stats li { background: var(--sky); color: #13211f; }

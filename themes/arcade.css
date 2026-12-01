@@ -1,0 +1,34 @@
+/* Toy · Arcade: always-dark indigo night. Coin-yellow buttons, cyan rain,
+   pink accents, black outlines. */
+:root,
+:root[data-theme="arcade"] {
+  --bg: #15123b;
+  --dots: #241f5c;
+  --surface: #221d55;
+  --ink: #05031a;
+  --text: #ffffff;
+  --muted: #c9c5f5;        /* 9:1 on surface */
+  --red: #ffd23f;          /* coin yellow; dark text on it 13:1 */
+  --red-deep: #c99a00;
+  --red-text: #ffd23f;
+  --sky: #45e0dc;          /* cyan */
+  --sun: #ffd23f;
+  --soft-yellow: #2d2670;
+  --green: #45e0dc;
+  --focus: #ff6fb7;
+  color-scheme: dark;
+}
+
+/* Yellow surfaces take dark text */
+.seg input:checked + label,
+.tab,
+.btn.primary { color: #15123b; }
+.seg input:checked + label { box-shadow: inset 0 -4px 0 var(--red-deep); }
+
+/* Pink accent on the secondary buttons and the passport numbers */
+.btn { background: var(--surface); }
+#share { background: #ff6fb7; color: #15123b; }
+.passport-stats b { color: var(--sun); }
+.stars { background: var(--ink); }
+.status { background: var(--surface); }
+.link { color: #ff9fd0; }

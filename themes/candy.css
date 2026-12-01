@@ -1,0 +1,45 @@
+/* Toy · Candy: pink-lilac sweets. Plum outlines, berry buttons, mint accents. */
+:root {
+  --bg: #fbeaf4;
+  --dots: #f2cfe2;
+  --surface: #ffffff;
+  --ink: #3b1d4a;          /* plum outlines and shadows */
+  --text: #2b1236;
+  --muted: #69497a;        /* 7:1 on white */
+  --red: #c2187a;          /* berry; white text 5.6:1 */
+  --red-deep: #8d0f58;
+  --red-text: #a3125f;
+  --sky: #c9f2ea;          /* mint */
+  --sun: #ffb703;
+  --soft-yellow: #fff0cc;
+  --green: #c9f2ea;
+  --c-japanese: #ffc2d6;
+  --c-vietnamese: #c9f2ea;
+  --c-salad: #e3f7b5;
+  --c-pasta: #ffe4a3;
+  --c-supermarket: #d6e4ff;
+  --c-canteen: #e8dcff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #241229;
+    --dots: #33193b;
+    --surface: #351d40;
+    --ink: #0d0510;
+    --text: #fcefff;
+    --muted: #dcc4e4;
+    --red: #d6338f;        /* 19px bold button text: large text, 4:1 */
+    --red-deep: #7d0c4c;
+    --red-text: #ff8cc6;
+    --soft-yellow: #43263a;
+  }
+}
+
+/* Softer, rounder candy shapes: diagonal shadows */
+.card { border-radius: 30px; box-shadow: 5px 6px 0 var(--ink); }
+.btn { box-shadow: 3px var(--lift) 0 var(--ink); }
+.btn:active { transform: translate(2px, 4px); box-shadow: 1px 1px 0 var(--ink); }
+.seg { border-radius: 24px; box-shadow: 4px 5px 0 var(--ink); }
+.alts button { border-radius: 22px; box-shadow: 3px 4px 0 var(--ink); }
+.sticker { transform: rotate(-4deg); }
+.stars { background: var(--ink); }

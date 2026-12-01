@@ -1,0 +1,138 @@
+/* Player: warm, soft and friendly, like a kids' audio player.
+   A tomato-orange header band, warm grey squircle tiles, chartreuse
+   highlight badges, lilac and peach accents, pill buttons, no outlines
+   and no shadows. Original style; no logos. */
+@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;800&display=swap");
+
+:root {
+  --bg: #ffffff;
+  --dots: transparent;
+  --surface: #f4f0ef;      /* warm grey tile */
+  --ink: #2e2c2c;
+  --text: #2e2c2c;
+  --muted: #5d5857;        /* 6.4:1 on the tile */
+  --red: #f0502f;          /* tomato; only behind large bold white text (3.5:1) */
+  --red-deep: #c93c1f;
+  --red-text: #c2381c;     /* orange as small text, 5.3:1 on white */
+  --lime: #d9f04f;         /* highlight badges, dark text 14:1 */
+  --lilac: #e2c6fb;
+  --peach: #ffd0b5;
+  --sky: #d6e6ff;
+  --sun: #ffc61a;
+  --soft-yellow: #ffd0b5;
+  --green: #d9f04f;
+  --line: 0px;
+  --lift: 0px;
+  --c-japanese: #ffd0b5;
+  --c-vietnamese: #d9f04f;
+  --c-salad: #c9f1c4;
+  --c-pasta: #ffe59a;
+  --c-supermarket: #d6e6ff;
+  --c-canteen: #e2c6fb;
+  --c-poke: #ffc9a3;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1b1919;
+    --surface: #2a2727;
+    --ink: #000;
+    --text: #f7f3f2;
+    --muted: #c9c2c0;
+    --red-text: #ff8a6e;
+    --soft-yellow: #4a2f24;
+    --peach: #4a2f24;
+  }
+}
+
+body {
+  background-image: none;
+  font-family: Outfit, ui-rounded, system-ui, sans-serif;
+  font-weight: 400;
+}
+
+/* Tomato header band */
+.top {
+  margin: 0 -16px 18px;
+  padding: 16px 16px 18px;
+  background: var(--red);
+  color: #fff;
+  border-radius: 0 0 32px 32px;
+}
+.top h1 { font-weight: 800; font-size: 1.5rem; letter-spacing: -0.02em; }
+.top h1 img { border: 2px solid #fff; border-radius: 50%; }
+.seg {
+  background: rgb(255 255 255 / 0.2);
+  border: 0;
+  box-shadow: none;
+  border-radius: 999px;
+  padding: 5px;
+}
+.seg label { color: #fff; border-radius: 999px; font-weight: 700; }
+.seg input:checked + label { background: var(--lime); color: #1f1d1d; box-shadow: none; }
+
+/* Squircle tiles, no outlines or shadows */
+.card {
+  border: 0;
+  box-shadow: none;
+  border-radius: 36px;
+  padding: 24px 22px;
+}
+.pick { margin-top: 0; padding-top: 24px; }
+.tab {
+  position: static;
+  justify-self: start;
+  background: var(--lime);
+  color: #1f1d1d;
+  border: 0;
+  padding: 4px 12px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.875rem;
+}
+.pick h2 { font-weight: 800; font-size: 2.375rem; letter-spacing: -0.03em; line-height: 1.02; }
+.sticker, .sticker[data-cuisine] {
+  transform: none;
+  border: 0;
+  border-radius: 10px;
+  background: var(--tint, var(--lilac));
+  font-weight: 700;
+}
+.stats li { background: var(--bg); border: 0; border-radius: 999px; padding: 5px 14px; font-weight: 700; }
+.stars { background: var(--text); color: var(--bg); }
+
+/* Pill buttons */
+.btn {
+  border: 0;
+  box-shadow: none;
+  border-radius: 999px;
+  font-weight: 700;
+  background: var(--bg);
+  transition: transform 90ms ease-out;
+}
+.btn:active { transform: scale(0.96); box-shadow: none; }
+.btn.primary { background: var(--red); color: #fff; }
+.btn.yes { background: var(--lime); color: #1f1d1d; }
+#another, #g-undo, #g-back, #passport-open,
+.style-options .btn:not(.primary) { background: var(--surface); }
+
+/* Rain chip: soft sky pill */
+.rain-chip { border: 0; box-shadow: none; background: var(--sky); }
+.rain-chip .radius { border: 0; }
+
+/* Alternatives: warm grey tiles */
+.small { font-weight: 800; font-size: 1.25rem; letter-spacing: -0.01em; }
+.alts button { border: 0; box-shadow: none; border-radius: 26px; background: var(--surface); }
+.alts button:active { transform: scale(0.98); box-shadow: none; }
+.chip-cuisine { border: 0; border-radius: 8px; }
+.stars-inline .glyph { border: 0; }
+
+/* Passport: peach panels */
+.passport-stats li { background: var(--peach); border: 0; border-radius: 22px; }
+.passport-stats b { font-weight: 800; font-size: 1.75rem; }
+
+.rate { background: var(--peach); }
+.today { background: var(--lime); border: 0; box-shadow: none; color: #1f1d1d; border-radius: 22px; }
+.status { border: 0; background: var(--surface); border-radius: 18px; }
+.place-row { border: 0; border-radius: 22px; background: var(--surface); }
+.place-row .flag { border: 0; background: var(--lime); color: #1f1d1d; }
+.link { color: var(--red-text); }

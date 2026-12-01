@@ -2,16 +2,64 @@ import {
   pickSet, pendingRating, isoDate, walkFrom, placeStats, passport, STAR_NAMES,
 } from './pick.js';
 
-const KEY = 'lunch-picker:v1';
 const $ = (id) => document.getElementById(id);
+
+// ---- Styles: Toy is built in; the others are small theme files on top of it ----
+// Chosen in the Style picker (saved), or previewed with ?theme=… (not saved).
+// ?demo=1 uses separate sample data, so trying styles never touches your real log.
+const STYLES = [
+  ['toy', 'Toy'], ['candy', 'Candy'], ['arcade', 'Arcade'], ['bento', 'Bento'], ['player', 'Player'],
+];
+const params = new URLSearchParams(location.search);
+function applyStyle(name) {
+  const id = STYLES.some(([s]) => s === name) ? name : 'toy';
+  document.documentElement.dataset.theme = id;
+  let link = $('theme-css');
+  if (id === 'toy') { link?.remove(); return id; }
+  if (!link) {
+    link = Object.assign(document.createElement('link'), { rel: 'stylesheet', id: 'theme-css' });
+    document.head.append(link);
+  }
+  link.href = `themes/${id}.css`;
+  return id;
+}
+const DEMO = params.has('demo');
+const KEY = DEMO ? 'lunch-picker:demo' : 'lunch-picker:v1';
 
 // ---- Storage (this browser only; Export makes a backup) ----
 function load() {
   try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; }
 }
-const state = { version: 1, office: null, visits: [], events: [], days: {}, ...load() };
+const demoVisits = () => [
+  ['keu-city', '2026-11-03', 'yes'], ['keu-city', '2026-11-10', 'yes'], ['keu-city', '2026-11-12', 'yes'],
+  ['keu-city', '2026-11-18', 'yes'], ['salad-project-bank', '2026-11-11', 'yes'],
+  ['salad-project-bank', '2026-11-19', 'yes'], ['marugame-liverpool-st', '2026-11-13', 'yes'],
+  ['wasabi-fenchurch', '2026-11-14', 'no'], ['sushidog-bishopsgate', '2026-11-20', 'yes'],
+].map(([placeId, date, rating]) => ({ placeId, date, rating, office: 'old-broad' }));
+const state = {
+  version: 1, office: null, visits: DEMO ? demoVisits() : [], events: [], days: {}, ...load(),
+};
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* storage blocked: works for this visit only */ }
+}
+let currentStyle = applyStyle(params.get('theme') ?? state.style);
+
+function renderStylePicker() {
+  $('style-options').replaceChildren(...STYLES.map(([id, label]) => {
+    const on = id === currentStyle;
+    const b = Object.assign(document.createElement('button'), {
+      type: 'button', className: `btn small${on ? ' primary' : ''}`, textContent: label,
+    });
+    b.setAttribute('aria-pressed', String(on));
+    b.addEventListener('click', () => {
+      currentStyle = applyStyle(id);
+      state.style = id;
+      save();
+      renderStylePicker();
+      $('style-options').querySelector('[aria-pressed="true"]').focus();
+    });
+    return b;
+  }));
 }
 
 let data;
@@ -76,6 +124,11 @@ async function fetchRain(officeId) {
 
 async function updateWeather({ wait = false } = {}) {
   const d = day();
+  if (DEMO) { // the demo always shows the rain chip
+    d.weather = { raining: true, at: Date.now() };
+    d.raining = true;
+    return;
+  }
   if (d.weather && Date.now() - d.weather.at < WEATHER_TTL) return;
   const job = fetchRain(state.office).then((w) => {
     const dd = day();
@@ -581,6 +634,7 @@ async function start() {
   $('checked').textContent = new Date(`${data.places.map((p) => p.lastChecked).sort()[0]}T12:00`)
     .toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
   wire();
+  renderStylePicker();
   // Wait briefly for the forecast so today's pick doesn't change a second after opening.
   await updateWeather({ wait: true });
   render();
