@@ -23,7 +23,7 @@
   <a class="skip" href="#pick-name">Skip to today's pick</a>
 
   <header class="top">
-    <h1><img src="icons/icon.svg" alt="" width="32" height="32"> Lunch picker</h1>
+    <h1><img src="icons/icon.svg" alt="" width="36" height="36"> lunch picker</h1>
     <fieldset class="offices" id="office-field">
       <legend class="visually-hidden">Office</legend>
       <div class="seg" id="offices"></div>
@@ -34,6 +34,7 @@
     <p id="loading" class="hint">Loading places…</p>
 
     <section id="rate" class="card rate" hidden aria-labelledby="rate-q">
+      <span class="mascot" id="rate-mascot"></span>
       <h2 id="rate-q">Was <span id="rate-name"></span> good?</h2>
       <p class="hint" id="rate-when"></p>
       <div class="row">
@@ -75,6 +76,7 @@
 
       <section class="card pick" aria-labelledby="pick-name">
         <p class="tab" id="pick-eyebrow">Today's pick</p>
+        <span class="mascot" id="pick-mascot" hidden></span>
         <div class="pick-body" id="pick-body" aria-live="polite" aria-atomic="true">
           <p class="sticker" id="pick-cuisine"></p>
           <h2 id="pick-name" tabindex="-1"></h2>
@@ -117,6 +119,7 @@
       </section>
 
       <section class="card rate" aria-labelledby="g-rate-q">
+        <span class="mascot" id="g-mascot"></span>
         <h2 id="g-rate-q">Back from lunch? How was it?</h2>
         <div class="row" id="g-rate-buttons">
           <button type="button" id="g-yes" class="btn yes">Yes, good</button>

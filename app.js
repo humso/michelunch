@@ -1,8 +1,16 @@
 import {
   pickSet, pendingRating, isoDate, walkFrom, placeStats, passport, STAR_NAMES,
 } from './pick.js';
+import { bowlFace } from './faces.js';
 
 const $ = (id) => document.getElementById(id);
+
+// Sets the bowl mascot's expression (only redraws, and bounces, when it changes).
+function setFace(node, expression) {
+  if (node.dataset.face === expression) return;
+  node.innerHTML = bowlFace(expression, { steam: 'currentColor' }); // static SVG, no user data
+  node.dataset.face = expression;
+}
 
 // ---- Styles: Toy is built in; the others are small theme files on top of it ----
 // Chosen in the Style picker (saved), or previewed with ?theme=… (not saved).
@@ -232,6 +240,7 @@ function renderRating() {
   const place = pending && byId(pending.placeId);
   $('rate').hidden = !place;
   if (!place) return;
+  setFace($('rate-mascot'), 'happy');
   $('rate-name').textContent = place.name;
   // A "no" only bans an unstarred place; a starred one goes Under review instead.
   $('rate-no').textContent = placeStats(place.id, state.visits).stars ? 'No, not this time' : 'No, never again';
@@ -246,7 +255,9 @@ function renderPick() {
   const round = set.rounds.at(-1) ?? [];
   const canteen = data.places.find((p) => p.canteen);
 
+  $('pick-mascot').hidden = Boolean(place);
   if (!place) {
+    setFace($('pick-mascot'), 'sad');
     $('pick-eyebrow').textContent = 'Nothing fits today';
     $('pick-name').textContent = 'Try the canteen';
     $('pick-where').hidden = false;
@@ -309,8 +320,13 @@ function passportCounters() {
 
 function renderPassport() {
   const tried = passport(data.places, state.visits).places > 0;
-  $('passport').replaceChildren(tried ? passportCounters()
-    : el('p', { className: 'hint', textContent: 'Starts with your first "Going here".' }));
+  let empty;
+  if (!tried) {
+    const face = el('span', { className: 'mascot' });
+    setFace(face, 'sleepy');
+    empty = el('p', { className: 'hint hint-face' }, face, 'Starts with your first "Going here".');
+  }
+  $('passport').replaceChildren(tried ? passportCounters() : empty);
   $('passport-open').hidden = !tried;
 }
 
@@ -377,6 +393,8 @@ function renderGoing(visit) {
   $('g-share').classList.toggle('primary', !place.mapsUrl);
 
   const rated = visit.rating === 'yes' || visit.rating === 'no';
+  // The mascot reacts: happy while waiting, heart eyes for "yes", sad for "no".
+  setFace($('g-mascot'), visit.rating === 'yes' ? 'love' : visit.rating === 'no' ? 'sad' : 'happy');
   $('g-rate-buttons').hidden = rated;
   $('g-rated').hidden = !rated;
   if (rated) {

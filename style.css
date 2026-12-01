@@ -372,6 +372,22 @@ main, #app, .view { display: grid; gap: 18px; }
 
 .undo { display: grid; gap: 6px; }
 
+/* ---- Bowl mascot: peeks over the top edge of a card and changes expression ---- */
+.mascot {
+  position: absolute;
+  top: -50px;
+  right: 10px;
+  width: 92px;
+  height: 92px;
+  color: var(--text);       /* steam colour */
+  pointer-events: none;
+}
+.mascot svg { display: block; width: 100%; height: 100%; animation: pop 260ms cubic-bezier(.3, 1.6, .5, 1); }
+.rate { margin-top: 36px; }
+.rate h2 { padding-right: 84px; }
+.hint-face { display: flex; align-items: center; gap: 10px; }
+.hint-face .mascot { position: static; width: 52px; height: 52px; flex: none; }
+
 /* ---- Passport screen ---- */
 .passport { display: grid; gap: 10px; }
 .passport .small { margin-bottom: 0; }
@@ -418,6 +434,7 @@ footer { margin-top: 30px; display: grid; gap: 4px; }
 @media (prefers-reduced-motion: reduce) {
   .btn, .alts button { transition: none; }
   .pick-body.pop { animation: none; }
+  .mascot svg { animation: none; }
 }
 
 [hidden] { display: none !important; }
