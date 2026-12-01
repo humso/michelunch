@@ -33,8 +33,60 @@ export function walkFrom(place, office) {
   return typeof w === 'number' ? w : null;
 }
 
+// ---- Stars (earned only from your own yes/no ratings) ----
+// ★ at 2 "yes" visits, ★★ at 4, ★★★ at 6.
+// First "no" on a starred place: Under review (keeps stars, loses its boost).
+// "yes" clears the review. A second "no" in a row removes one star, and
+// winning it back needs 2 more "yes". At zero stars, one "no" bans the place.
+export const STAR_NAMES = ['', 'Worth going back', 'Your regular', 'The best in your area'];
+const YES_PER_STAR = 2;
+const MAX_STARS = 3;
+
+export function placeStats(placeId, visits) {
+  const rated = visits
+    .filter((v) => v.placeId === placeId && (v.rating === 'yes' || v.rating === 'no'))
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  let points = 0;
+  let review = false;
+  let banned = false;
+  for (const v of rated) {
+    const stars = Math.floor(points / YES_PER_STAR);
+    if (v.rating === 'yes') {
+      review = false;
+      points = Math.min(points + 1, MAX_STARS * YES_PER_STAR);
+    } else if (stars === 0) {
+      banned = true;
+    } else if (!review) {
+      review = true;
+    } else {
+      review = false;
+      points = (stars - 1) * YES_PER_STAR;
+    }
+  }
+  return {
+    stars: Math.floor(points / YES_PER_STAR),
+    points,
+    review,
+    banned,
+    visits: visits.filter((v) => v.placeId === placeId).length,
+  };
+}
+
 export function isNeverAgain(place, visits) {
-  return visits.some((v) => v.placeId === place.id && v.rating === 'no');
+  return placeStats(place.id, visits).banned;
+}
+
+// Passport: places and cuisines tried (canteen not counted), starred, never-again.
+export function passport(places, visits) {
+  const tried = new Set(visits.map((v) => v.placeId));
+  const real = places.filter((p) => tried.has(p.id) && !p.canteen);
+  const stats = places.map((p) => placeStats(p.id, visits));
+  return {
+    places: real.length,
+    cuisines: new Set(real.map((p) => p.cuisine)).size,
+    starred: stats.filter((s) => s.stars > 0).length,
+    neverAgain: stats.filter((s) => s.banned).length,
+  };
 }
 
 // Hard filters: anything that fails here is never suggested.
@@ -55,9 +107,9 @@ export function eligible(places, { office, visits = [], today }) {
 export function score(p, { office, visits = [], raining = false }) {
   let s = 1;
   if (TASTES.liked.includes(p.cuisine)) s += p.phoFocused ? 0.5 : 2;
-  const yes = visits.filter((v) => v.placeId === p.id && v.rating === 'yes').length;
-  s += Math.min(yes, 2) * 1.5;
-  if (!visits.some((v) => v.placeId === p.id)) s += 0.5;
+  const st = placeStats(p.id, visits);
+  if (!st.review) s += st.points * 0.5; // "yes" visits and stars boost; Under review loses it
+  if (st.visits === 0) s += 0.5;
   if (raining) {
     const close = p.canteen || walkFrom(p, office) <= LIMITS.rainWalk;
     s *= close ? 2 : 0.3;

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  eligible, score, pickSet, previousWorkingDays, pendingRating, LIMITS,
+  eligible, score, pickSet, previousWorkingDays, pendingRating, LIMITS, placeStats, passport,
 } from '../pick.js';
 
 const data = JSON.parse(readFileSync(new URL('../places.json', import.meta.url)));
@@ -90,6 +90,63 @@ test('every pick from real data respects the limits for each office', () => {
       }
     }
   }
+});
+
+const rate = (...ratings) => ratings.map((rating, i) => ({
+  placeId: 'k', date: `2026-10-${String(i + 1).padStart(2, '0')}`, rating,
+}));
+const stats = (...r) => placeStats('k', rate(...r));
+
+test('stars: ★ at 2 yes, ★★ at 4, ★★★ at 6, capped at 3', () => {
+  assert.equal(stats('yes').stars, 0);
+  assert.equal(stats('yes', 'yes').stars, 1);
+  assert.equal(stats(...Array(4).fill('yes')).stars, 2);
+  assert.equal(stats(...Array(9).fill('yes')).stars, 3);
+});
+
+test('one "no" on an unstarred place bans it', () => {
+  assert.equal(stats('no').banned, true);
+  assert.equal(stats('yes', 'no').banned, true);
+});
+
+test('first "no" on a starred place puts it Under review; a "yes" clears it', () => {
+  const r = stats('yes', 'yes', 'no');
+  assert.deepEqual([r.stars, r.review, r.banned], [1, true, false]);
+  const cleared = stats('yes', 'yes', 'no', 'yes');
+  assert.deepEqual([cleared.stars, cleared.review], [1, false]);
+});
+
+test('two "no" in a row removes one star; winning it back needs 2 more yes', () => {
+  const six = Array(6).fill('yes');
+  assert.equal(stats(...six, 'no', 'no').stars, 2);
+  assert.equal(stats(...six, 'no', 'no', 'yes').stars, 2);
+  assert.equal(stats(...six, 'no', 'no', 'yes', 'yes').stars, 3);
+});
+
+test('the PRD example: ★★★ needs six bad visits to lose everything', () => {
+  const six = Array(6).fill('yes');
+  assert.equal(stats(...six, 'no', 'yes', 'no', 'no').stars, 2);
+  const s = stats(...six, 'no', 'no', 'no', 'no', 'no', 'no');
+  assert.deepEqual([s.stars, s.banned], [0, false]);
+  assert.equal(stats(...six, ...Array(7).fill('no')).banned, true);
+});
+
+test('Under review loses the boost in the picks', () => {
+  const ctx = (visits) => ({ office: OB, visits });
+  const starred = score(mk('k'), ctx(rate('yes', 'yes')));
+  const review = score(mk('k'), ctx(rate('yes', 'yes', 'no')));
+  assert.ok(starred > review);
+});
+
+test('passport counts places, cuisines, starred and never-again (not the canteen)', () => {
+  const places = [mk('a', { cuisine: 'Japanese' }), mk('b', { cuisine: 'Japanese' }), mk('c'),
+    mk('canteen', { canteen: true })];
+  const visits = [
+    { placeId: 'a', date: '2026-10-01', rating: 'yes' }, { placeId: 'a', date: '2026-10-08', rating: 'yes' },
+    { placeId: 'b', date: '2026-10-02', rating: 'no' },
+    { placeId: 'canteen', date: '2026-10-03', rating: 'yes' },
+  ];
+  assert.deepEqual(passport(places, visits), { places: 2, cuisines: 1, starred: 1, neverAgain: 1 });
 });
 
 test('asks for a rating about earlier days, or today after 2pm', () => {

@@ -5,7 +5,9 @@ One confident lunch pick near the office, in about 10 seconds. A static page wit
 - `places.json`: the hand-curated places list, with walk times from each office. Edit this to add, fix or remove places.
 - `pick.js`: the pick logic (filters, scoring, seeded daily pick).
 - `app.js`, `index.html`, `style.css`: the page.
+- `sw.js`, `manifest.webmanifest`, `icons/`: add to home screen and offline support.
 - `docs/`: PRD and places research.
 
+Live: https://humso.github.io/lunch-picker/  
 Run locally: `python3 -m http.server 4321`, then open http://localhost:4321  
 Tests: `npm test` (Node 20+)

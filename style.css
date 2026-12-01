@@ -8,6 +8,7 @@
   --accent-text: #ffffff;
   --accent-soft: #f6e4da;
   --focus: #1d5fd1;
+  --star: #9a6a00;          /* 4.9:1 on white */
   --radius: 14px;
   color-scheme: light dark;
 }
@@ -23,6 +24,7 @@
     --accent-text: #1a0d07;
     --accent-soft: #3a2519;
     --focus: #8ab4ff;
+    --star: #ffc94d;
   }
 }
 
@@ -100,7 +102,7 @@ h1, h2, p { margin: 0; }
 }
 .seg input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 2px; }
 
-main { display: grid; gap: 16px; }
+main, #app { display: grid; gap: 16px; }
 
 /* Cards */
 .card {
@@ -130,6 +132,14 @@ main { display: grid; gap: 16px; }
 
 .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .row > * { flex: 1 1 8rem; }
+.pick .row .primary { flex-basis: 100%; }
+
+.stars { color: var(--text); font-weight: 600; }
+.glyph { color: var(--star); letter-spacing: 0.08em; }
+.stars-inline { font-weight: 500; color: var(--muted); font-size: 0.875rem; }
+
+.passport h2.small { font-size: 0.875rem; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+.passport p { font-weight: 600; }
 
 /* Buttons */
 .btn {

@@ -8,7 +8,10 @@
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#fbf7f2" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#171412" media="(prefers-color-scheme: dark)">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍱</text></svg>">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-title" content="Lunch">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
 </head>
@@ -48,6 +51,7 @@
         <p class="eyebrow" id="pick-eyebrow">Today's pick</p>
         <div aria-live="polite" aria-atomic="true">
           <h2 id="pick-name" tabindex="-1"></h2>
+          <p class="stars" id="pick-stars" hidden></p>
           <p class="meta" id="pick-meta"></p>
           <p class="meta" id="pick-where"></p>
           <p class="dishes" id="pick-dishes"></p>
@@ -55,6 +59,7 @@
         <div class="row">
           <button type="button" id="going" class="btn primary" aria-pressed="false">Going here</button>
           <a id="directions" class="btn" target="_blank" rel="noopener">Directions<span class="visually-hidden"> (opens Google Maps)</span></a>
+          <button type="button" id="share" class="btn">Share</button>
         </div>
         <p id="going-note" class="hint" hidden>
           Enjoy. I'll ask how it was next time.
@@ -68,10 +73,17 @@
       </section>
 
       <button type="button" id="another" class="btn wide">Another pick</button>
+
+      <section class="passport" aria-labelledby="passport-h">
+        <h2 id="passport-h" class="small">Lunch passport</h2>
+        <p id="passport"></p>
+      </section>
     </div>
   </main>
 
   <footer>
+    <button type="button" id="install" class="link" hidden>Add to home screen</button>
+    <p id="ios-tip" class="hint" hidden>Tip: in Safari, tap Share, then "Add to Home Screen" to open this like an app.</p>
     <button type="button" id="export" class="link">Export backup</button>
     <p class="hint">Places last checked <span id="checked"></span>. Prices are typical lunch estimates.</p>
   </footer>
