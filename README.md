@@ -8,6 +8,6 @@ Your own lunch guide: one confident pick near the office in about 10 seconds, wi
 - `sw.js`, `manifest.webmanifest`, `icons/`: add to home screen and offline support.
 - `themes/`: the optional styles (Candy, Arcade, Bento, Player) layered on the built-in Toy style. Pick one under Style at the bottom of the app.
 
-Live: https://humso.github.io/lunch-picker/  
+Live: https://humso.github.io/michelunch/  
 Run locally: `python3 -m http.server 4321`, then open http://localhost:4321  
 Tests: `npm test` (Node 20+)
